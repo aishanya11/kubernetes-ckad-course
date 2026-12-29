@@ -3,13 +3,14 @@
 (() => {
   // Rungs, bottom to top: [page, users, title, what we did]. Add one row per new lesson.
   const RUNGS = [
-    ['index.html', 100, 'ChaiGPT goes viral', 'Told Kubernetes: keep 5 copies running.'],
+    ['1-1.html', 100, 'ChaiGPT goes viral', 'Told Kubernetes: keep 5 copies running.'],
     ['1-2.html', 300, 'Meet the crew', 'Six small programs keep those copies alive.'],
     ['1-3.html', 600, 'Write the wish down', 'app.yaml. Kubernetes keeps fixing things to match it.'],
     ['1-q.html', 1000, 'Module 1 done', 'Checkpoint: Foundations.'],
     ['2-1.html', 2500, '“Works on my laptop”', 'Packed ChaiGPT in a container, inside a Pod.'],
     ['2-2.html', 5000, 'First Pod is live', 'pod.yaml + kubectl apply.'],
-    ['2-3.html', 7500, 'The helpers move in', 'A sidecar and an init container, one Pod.'],
+    ['2-3.html', 6500, 'Model ready', 'Download the model before startup.'],
+    ['2-4.html', 8500, 'Follow the logs', 'Share logs with a sidecar.'],
     ['2-q.html', 10000, 'Module 2 done', 'Checkpoint: Pods.'],
     ['3-1.html', 15000, 'More than a chat app', 'Four kinds of work, four objects.'],
     ['3-2.html', 25000, 'Pods come back', 'Deployment → ReplicaSet → Pods, by label.'],
@@ -19,13 +20,18 @@
   // Future checkpoints, locked. Only the user count shows, so nothing is spoiled.
   const LATER = [[4, 100e3], [5, 200e3], [6, 400e3], [7, 600e3], [8, 800e3], [9, 1e6]];
 
-  const page = location.pathname.split('/').pop() || 'index.html';
+  const page = location.pathname.split('/').pop() || '1-1.html';
   const pos = p => RUNGS.findIndex(r => r[0] === p);
-  const quizDone = p => { try { const a = JSON.parse(localStorage.getItem('quiz-' + p[0])) || []; return a.length >= 3 && a.every(x => x != null); } catch { return false; } };
+  const quizDone = p => { try { const a = JSON.parse(localStorage.getItem(p === '1-q.html' ? 'quiz-1-lunch' : p === '2-q.html' ? 'quiz-2-v3' : 'quiz-' + p[0])) || []; return a.length >= 3 && a.every(x => x != null); } catch { return false; } };
   // Furthest lesson you have opened. A quiz rung counts only once all 3 answers are in.
+  if (!localStorage.getItem('split-pods')) {
+    const previous = Number(localStorage.getItem('jfar'));
+    if (previous >= 7) localStorage.setItem('jfar', previous + 1);
+    localStorage.setItem('split-pods','1');
+  }
   const far = Math.max(pos(page), +localStorage.getItem('jfar') || 0); localStorage.setItem('jfar', far);
   const done = (r, i) => r[0].includes('-q') ? quizDone(r[0]) : i <= far;
-  const users = RUNGS.reduce((u, r, i) => done(r, i) ? r[1] : u, 0);
+  const countUsers = () => RUNGS.reduce((u, r, i) => done(r, i) ? r[1] : u, 0);
   const fmt = n => n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'K' : '' + n;
   const lock = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
@@ -54,11 +60,23 @@
   #journey .top .t, #journey .top .u { color: #E8590C; opacity: 1; font-weight: 700 }
   #journey .rung.cur { background: #E8590C; color: #fff; border-radius: 14px } #journey .cur .t, #journey .cur .u, #journey .cur .n { color: #fff }
   @media (prefers-reduced-motion: reduce) { #journey { transition: none } }`;
+  const users = countUsers();
   const pct = Math.log10(Math.max(users, 1)) / 6 * 100;   // log scale: 100 users is already a start
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   document.body.insertAdjacentHTML('beforeend', `<button id="jtoggle" aria-label="Show or hide ChaiGPT's journey">Journey</button>
     <aside id="journey" aria-label="ChaiGPT's journey"><div class="score"><small>ChaiGPT users</small><b>${users ? fmt(users) : '0'}</b>
     <div class="bar2"><i style="width:${pct}%"></i></div><small style="margin-top:8px">Finish lessons to grow. Goal: 1 million.</small></div>${rows}</aside>`);
-  if (localStorage.getItem('jrny') === 'open' && innerWidth >= 1000) document.body.classList.add('jopen');
-  document.getElementById('jtoggle').onclick = () => localStorage.setItem('jrny', document.body.classList.toggle('jopen') ? 'open' : 'closed');
+  function refreshProgress() {
+    const total = countUsers();
+    const panel = document.getElementById('journey');
+    panel.querySelector('.score b').textContent = fmt(total);
+    panel.querySelector('.bar2 i').style.width = Math.log10(Math.max(total, 1)) / 6 * 100 + '%';
+    for (const link of panel.querySelectorAll('a.cp')) {
+      const complete = quizDone(link.getAttribute('href'));
+      link.classList.toggle('ok', complete);
+      link.querySelector('.n').textContent = complete ? '✓' : '';
+    }
+  }
+  addEventListener('quizchange', refreshProgress);
+  addEventListener('pageshow', refreshProgress);
 })();
