@@ -1,0 +1,146 @@
+// Run with Node 22+ and a local Chromium-family browser. No course server required.
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as pause } from 'node:timers/promises';
+
+const profile = await mkdtemp(join(tmpdir(),'course-check-'));
+const browser = spawn(process.env.CHROME_BIN || 'chromium', [
+  '--headless', '--no-first-run', '--disable-background-networking',
+  '--user-data-dir='+profile, '--remote-debugging-port=0', 'about:blank'
+], {stdio:['ignore','ignore','pipe']});
+const deadline = setTimeout(()=>browser.kill(),120000);
+let socket;
+try {
+  const port = await new Promise((resolve,reject)=>{
+    browser.once('error',reject);
+    browser.once('exit',()=>reject(Error('Browser closed before startup')));
+    browser.stderr.on('data',chunk=>{
+      const match = String(chunk).match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/);
+      if (match) resolve(match[1]);
+    });
+  });
+  const tabs = await (await fetch('http://127.0.0.1:'+port+'/json')).json();
+  socket = new WebSocket(tabs.find(tab=>tab.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject;});
+  let serial = 0;
+  const pending = new Map(), errors = [];
+  socket.onmessage = event=>{
+    const reply = JSON.parse(event.data);
+    if (reply.method==='Runtime.exceptionThrown') errors.push(reply.params.exceptionDetails.text);
+    if (!pending.has(reply.id)) return;
+    const {resolve,reject} = pending.get(reply.id);
+    pending.delete(reply.id);
+    if (reply.error) reject(Error(reply.error.message));
+    else resolve(reply.result);
+  };
+  socket.onclose = ()=>{for (const request of pending.values()) request.reject(Error('Browser closed'));};
+  function send(method,params={}) {
+    const id=++serial;
+    return new Promise((resolve,reject)=>{
+      pending.set(id,{resolve,reject});
+      socket.send(JSON.stringify({id,method,params}));
+    });
+  }
+  async function evaluate(expression) {
+    const reply = await send('Runtime.evaluate',{expression,returnByValue:true});
+    if (reply.exceptionDetails) throw Error(reply.exceptionDetails.exception.description);
+    return reply.result.value;
+  }
+  async function open(file) {
+    await send('Page.navigate',{url:new URL('../'+file,import.meta.url).href});
+    for (let retry=0;retry<100;retry++) {
+      await pause(50);
+      if (await evaluate('window.course?.page==='+JSON.stringify(file)+' && document.readyState==="complete"')) return;
+    }
+    throw Error('Page did not load: '+file);
+  }
+  // Serialized into the isolated test page. Only interact with the course UI.
+  function exercise() {
+    const $ = selector => document.querySelector(selector);
+    const check = (value,message)=>{if(!value)throw Error(course.page+' '+message);};
+    check($('nav .on').getAttribute('href')===course.page,'wrong active link');
+    check($('nav details a') && document.querySelectorAll('nav details a').length===course.pages.length,'missing links');
+    if ($('#answer')) {
+      $('#tabQ').click();
+      const fill = value=>{
+        $('#answer').value=value;
+        $('#answer').dispatchEvent(new Event('input'));
+      };
+      fill('wait');
+      check($('#see').disabled,'short answer accepted');
+      fill('Check the current state before changing anything.');
+      $('#see').click();
+      check(!$('#see').disabled,'answer locked');
+    }
+    const dots = $('#dots').children;
+    const quiz = course.page.endsWith('-q.html');
+    check(dots.length>=4,'missing steps');
+    if (quiz && $('#again')) $('#again').click();
+    for (let i=0;i<dots.length;i++) {
+      check(!dots[i].disabled,'step locked '+i);
+      dots[i].click();
+      check($('#body').innerText.length>4 && $('#body').offsetWidth,'empty step '+i);
+      check(document.documentElement.scrollWidth<=innerWidth+1,'page overflow '+i);
+      for (const choice of document.querySelectorAll('.choices button')) {
+        choice.click();
+        check(choice.getAttribute('aria-pressed')==='true','diagram failed');
+      }
+      if (quiz && i<dots.length-1) {
+        $('.opts button').click();
+        check($('.why') && !$('.opts button:enabled'),'missing feedback');
+      }
+    }
+    if (quiz) {
+      $('#again').click();
+      check($('#dots').lastElementChild.disabled,'score did not reset');
+      if (course.modules[course.page[0]].quiz) {
+        course.modules[course.page[0]].quiz.questions.forEach((question,i)=>{
+          dots[i].click();
+          $('.opts').children[question.a].click();
+        });
+        $('#dots').lastElementChild.click();
+        check($('#body').innerText.includes('3 of 3'),'wrong score');
+      }
+    }
+    $('#ktoggle').click();
+    check(document.body.classList.contains('kopen'),'kit closed');
+    if (course.page==='9-3.html') {
+      $('#kq').value='app: teas';
+      $('#kq').dispatchEvent(new Event('input'));
+      check($('.ktabs .on').dataset.k==='y' && $('.yf[open]'),'YAML search failed');
+    }
+    $('#jtoggle').click();
+    check(document.body.classList.contains('jopen'),'journey closed');
+    $('#jtoggle').click();
+    return dots.length;
+  }
+  await send('Runtime.enable');
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  for (const width of [375,1440]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
+    await open('index.html');
+    const pages = await evaluate('course.pages');
+    assert.equal(await evaluate('document.querySelectorAll("#syllabus a").length'),pages.length);
+    if (width===1440) await evaluate('document.querySelector("#theme").click()');
+    let states=0;
+    for (const file of pages) {
+      await open(file);
+      states+=await evaluate('('+exercise.toString()+')()');
+      assert.deepEqual(errors,[]);
+    }
+    console.log(width+'px: '+pages.length+' pages, '+states+' steps and quiz states');
+  }
+} finally {
+  clearTimeout(deadline);
+  socket?.close();
+  if (browser.pid && browser.exitCode===null && !browser.signalCode) {
+    const exited = once(browser,'exit');
+    browser.kill();
+    await exited;
+  }
+  await rm(profile,{recursive:true,force:true,maxRetries:3});
+}

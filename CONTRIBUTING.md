@@ -12,3 +12,14 @@ Use these principles when writing a lesson and when reviewing someone else’s w
 8. **Keep the whole course usable.** Update My Kit, Journey, navigation and saved progress together. Check mobile, desktop, keyboard, both themes, reload and backtracking. Avoid relying on colour alone.
 9. **Review as a first-time reader.** A second reader should follow the course in order. Flag unexplained jumps, stale references, unsafe examples and missing feedback. Re-test after fixes.
 10. **Publish small, reviewed changes.** Check links, examples and tests. Keep personal notes, private identifiers and credentials out of public files and commit metadata.
+
+## Editing a lesson
+
+For a data-driven lesson, edit the corresponding entry in `content/module-N.js`. Keep the existing order unless the links, saved steps and quiz references are migrated too. The course loads classic scripts so a local file works without a fetch request.
+
+- Put the motivating incident in `hook`. The first lesson of each module also uses `content/incidents.js` for the prediction exercise.
+- Give each step a short title, explanation, source label, code or observation, expected result, three diagram labels and a caption. Use `parts` for the command breakdown. Use an empty array when the step is an observation.
+- Add complete manifests to `files` and label partial snippets clearly. My Kit reads the lesson data automatically. For the custom early lessons, update `content/early-kit.js`.
+- Keep the recap concise. Link upstream references and end on the next incident. Quiz answers use zero-based option indexes and one-based lesson numbers for review links.
+- When adding a page, update the module list, add its static URL, check the Journey milestone and confirm that the preceding and following pages link correctly. A new module script must load on every entry page.
+- Run the checks in the README. Manually try a wrong answer, a retry, browser Back, a restored session and keyboard navigation.

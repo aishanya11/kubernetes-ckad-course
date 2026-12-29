@@ -55,9 +55,7 @@
       const name = url.split('/').filter(Boolean).pop().replace(/[-_]/g,' ');
       return '<a href="'+encodeURI(url)+'" target="_blank" rel="noopener noreferrer">'+escape(name)+'</a>';
     });
-    $('body').innerHTML = '<b>'+escape(lesson.title)+'</b><div class="bigp"><div class="map">'+
-      lesson.recap.map(([plain,term])=>'<span>'+inline(plain)+'</span><b>'+inline(term)+'</b>').join('')+
-      '</div><p>'+inline(lesson.next)+'</p><details><summary>Official Kubernetes references</summary>'+links.join(' · ')+'</details></div>';
+    $('body').innerHTML = '<b>'+escape(lesson.title)+'</b><div class="bigp"><p>'+inline(lesson.next)+'</p><details><summary>Official Kubernetes references</summary>'+links.join(' · ')+'</details></div>';
   }
   function explain(step) {
     $('body').innerHTML = '<b>'+escape(step.title)+'</b><p>'+inline(step.body)+'</p>';
@@ -113,7 +111,17 @@
       button.disabled = quiz && i===steps.length && !complete();
       button.setAttribute('aria-current',i===n-1?'step':'false');
     });
-    $('stage').hidden = end;
+    $('stage').hidden = end && quiz;
+    $('stage').classList.toggle('reviewing',end && !quiz);
+    $('summaryGraphic')?.remove();
+    if (end && !quiz) {
+      const diagram = document.createElement('div');
+      diagram.id = 'summaryGraphic';
+      diagram.innerHTML = lesson.recap.map(([plain,term],i) =>
+        '<div class="concept"><mark data-for="idea-'+i+'">'+escape(term)+'</mark>'+
+        '<span id="idea-'+i+'">'+inline(plain)+'</span></div>').join('');
+      $('stage').append(diagram);
+    }
     if (end) quiz ? score() : recap();
     else {
       draw(steps[n-1]);
@@ -134,7 +142,7 @@
   }
   document.addEventListener('keydown',e=>{
     if (e.key==='Escape') tip(false);
-    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable], aside, nav') || document.querySelector('main').inert) return;
+    if (document.querySelector("#incident:not([hidden])") || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable], aside, nav') || document.querySelector('main').inert) return;
     if (e.key==='ArrowLeft' && current>1) show(current-1,true);
     if (e.key==='ArrowRight' && current<last && !$('dots').children[current].disabled) show(current+1,true);
   });

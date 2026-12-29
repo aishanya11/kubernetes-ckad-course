@@ -1,0 +1,10 @@
+:root { --bg: #FAFAF7; --card: #FFFFFF; --ink: #1F2328; --muted: #656D76; --line: #E4E2DC; --accent: #326CE5; --soft: #EEF3FD; --ok: #1A7F37; --okSoft: #E6F4EA; --bad: #CF222E; --note: #FFF4C2 }
+
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif }
+
+  /* Index on the left. Collapses away. */
+  #toggle { position: fixed; top: 14px; left: 14px; z-index: 3; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 17px; cursor: pointer }
+  nav { position: fixed; inset: 0 auto 0 0; width: 280px; padding: 64px 14px 24px; background: var(--card); border-right: 1px solid var(--line); overflow-y: auto; transition: translate .2s; z-index: 2 }
+  body.closed nav { translate: -100% 0 }
+  nav .top { font-size: 13px; color: var(--muted); margin: 0 8px 10px }

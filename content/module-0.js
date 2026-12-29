@@ -88,8 +88,8 @@ course.modules[0] = {
               "Use only this named profile."
             ],
             [
-              "--driver",
-              "docker=Use the running Docker engine for the node."
+              "--driver=docker",
+              "Use the running Docker engine for the node."
             ]
           ]
         },

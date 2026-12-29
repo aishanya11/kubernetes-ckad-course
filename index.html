@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn Kubernetes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+
 <script src="theme.js"></script>
 <style>
   #theme {position:fixed;top:14px;right:14px;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -59,9 +59,9 @@
     .prereq b {display:block}
     #theme {position:absolute}
   }
-#syllabus {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin-bottom:24px;align-items:start}
-#syllabus details {border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
-#syllabus summary {font-weight:700;cursor:pointer}
+#syllabus {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-bottom:24px;align-items:start}
+#syllabus details {margin:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+#syllabus summary {padding:4px;font-weight:700;cursor:pointer}
 #syllabus a {display:block;padding:6px 2px;color:var(--accent)}
 .resume {margin:0 10px 10px 0;white-space:normal}
 </style>
@@ -104,11 +104,11 @@
   <div class="prereq"><b>Prerequisites</b><p>No Kubernetes experience required. You should be familiar with <a href="#basics" id="review">servers, the terminal, SSH, Docker images and containers</a>. <a href="0-1.html">Set up an optional local lab</a>.</p></div>
   <h2>How each module works</h2>
   <ol class="steps">
-    <li><span>1</span><div><h3>Make a call</h3><p>Something goes wrong at ChaiGPT. Think through the problem before you reveal each step.</p></div></li>
+    <li><span>1</span><div><h3>Make a call</h3><p>Something goes wrong at ChaiGPT. Write a first guess in at least 10 characters to unlock the answer.</p></div></li>
     <li><span>2</span><div><h3>Follow the diagram</h3><p>Use the numbered steps or arrow keys. The ★ connects what you did to Kubernetes terms.</p></div></li>
     <li><span>3</span><div><h3>End with a quiz</h3><p>After the lessons, open Quick check. Answer three questions, read the explanations and select ★ for your score.</p></div></li>
   </ol>
-  <p class="tools"><b>My kit</b> collects commands and files. <b>Journey</b> tracks ChaiGPT’s growth. You can read and answer in your browser without installing anything.</p>
+  <p class="tools"><b>My kit</b> collects commands and files. <b>Journey</b> tracks ChaiGPT’s growth. ChaiGPT images and terminal outputs are story examples. You can read without a cluster. For real commands, use the optional Setup lab, the storage exercise in 7 and the workshop in 9.</p>
   <h2>Course map</h2>
   <div id="syllabus"></div>
   <details id="basics">

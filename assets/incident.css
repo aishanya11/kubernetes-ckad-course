@@ -1,0 +1,25 @@
+main [hidden] {display:none!important}
+#incident {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#incident .timeline {display:flex;align-items:center;justify-content:center;gap:12px}
+.timeline strong {background:var(--card);padding:12px;color:var(--accent);border-radius:10px;border:1px solid var(--accent);font-size:15px;text-align:center}
+#incident .goals {grid-column:auto;display:flex;flex-direction:column;gap:6px}
+#incident .goal {flex:1;display:flex;align-items:center;gap:10px;padding:6px 10px}
+#incident .goal b {flex-shrink:0}
+#incident .goal span {font-size:15px}
+#incident .goals h2 {margin:0}
+#incident .turn {grid-template-columns:1fr 1fr;align-items:center;gap:20px}
+#incident textarea {min-height:96px;margin:6px 0;display:block;width:100%;font:inherit;font-size:16px}
+#incident .qs {font-size:15px;margin:6px 0}
+#incident small {color:var(--muted);margin-right:10px}
+#incident .go {margin-top:6px}
+#incident label {font-weight:700}
+@media(max-width:780px){
+  #incident, #incident .turn {grid-template-columns:minmax(0,1fr)}
+  #incident .timeline {flex-direction:column;gap:4px;padding:10px}
+  .timeline span {transform:rotate(90deg)}
+  .timeline strong {padding:6px 10px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #incident[hidden] + :is(.view,#pA) {animation:show-answer .2s ease-out}
+  @keyframes show-answer {from {opacity:.35;transform:translateX(10px)}}
+}

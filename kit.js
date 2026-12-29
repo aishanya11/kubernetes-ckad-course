@@ -1,147 +1,7 @@
 // My kit: every command and YAML file from the lessons so far, on the right. Shared by all pages.
 (() => {
-  // Lessons in course order. Add one entry per new lesson.
-  const KIT = [
-    ['1-2.html', '1.2 Inside a cluster', [
-      ['kubectl get pods -o wide', 'look under NODE to find each Pod’s machine'],
-    ]],
-    ['1-3.html', '1.3 Objects and desired state', [
-      ['kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5 --dry-run=client -o yaml > app.yaml',
-        'Skip this if you already have app.yaml. This writes a local draft. Add the memory request shown in My Kit before applying.',
-        'Generate app.yaml (optional)', [
-          ['create deployment chaigpt', 'Name the Deployment chaigpt.'],
-          ['--image=chaigpt:v2', 'Use version v2 of the ChaiGPT image from the story.'],
-          ['--replicas=5', 'Request five copies of the app, one per Pod.'],
-          ['--dry-run=client', 'Prepare the Deployment locally without creating it.'],
-          ['-o yaml', 'Print the configuration as YAML.'],
-          ['> app.yaml', 'Your shell saves the output in the current folder, replacing any file with this name.'],
-        ]],
-      ['kubectl apply -f app.yaml',
-        'Read app.yaml and create or update the Deployment in your current cluster.',
-        'Apply the file', [
-          ['apply', 'Tell Kubernetes what you want it to run. It works toward that state.'],
-          ['-f app.yaml', 'Use the file from step 1 or your own saved copy. Run this from its folder.'],
-        ]],
-      ['kubectl get deployment chaigpt',
-        'Look for 5/5 under READY. It can take a moment for all five Pods to become ready.',
-        'Check the Deployment', [
-          ['get deployment', 'Show the current status of a Deployment.'],
-          ['chaigpt', 'Select the name from metadata.name in app.yaml.'],
-          ['READY', 'For example, 3/5 means three of the five requested Pods are ready.'],
-        ]],
-    ], ['app.yaml', `apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: chaigpt
-spec:
-  replicas: 5
-  selector:              # choose Pods by label
-    matchLabels:         # must match the template labels
-      app: chaigpt
-  template:              # recipe for each Pod
-    metadata:
-      labels:
-        app: chaigpt
-    spec:
-      containers:
-        - name: chaigpt
-          image: chaigpt:v2  # fictional image
-          resources:
-            requests:
-              memory: 2Gi`]],
-    ['2-2.html', '2.2 Your first Pod', [
-      ["kubectl run chaigpt --image=chaigpt:v2 --dry-run=client -o yaml > pod.yaml", "Example only. The image is fictional.", "Write the file on your laptop", [["kubectl run chaigpt", "Ask kubectl to create a Pod named chaigpt."], ["--image=chaigpt:v2", "Use version v2 of our fictional app image."], ["--dry-run=client", "Prepare the object without creating it in the cluster."], ["-o yaml", "Print the result in YAML format."], ["> pod.yaml", "Your shell saves the output to this file, replacing any existing contents."]]],
-      ["kubectl apply -f pod.yaml", "Created does not mean ready.", "Create one standalone Pod", [["apply", "Create the object if missing or apply changes to an existing object."], ["-f pod.yaml", "Read the desired configuration from this file."]]],
-      ["kubectl get pods", "Check READY and STATUS.", "Can it answer a chat?", [["get", "Show a snapshot of resources."], ["pods", "List Pods in the current namespace. Run again if the Pod is still Pending."]]],
-      ["kubectl logs chaigpt", "Look for model startup messages.", "Read the app’s startup messages", [["logs", "Read the container’s printed messages."], ["chaigpt", "Select the Pod by name."]]],
-      ["kubectl describe pod chaigpt", "Look for image download warnings.", "What if the logs are empty?", [["describe", "Show details, including recent Events when available."], ["pod chaigpt", "Inspect the Pod named chaigpt."]]],
-      ["kubectl exec -it chaigpt -- sh", "Leave the shell with exit.", "Check the model from inside", [["exec", "Run a command in a running container."], ["-it", "Keep input open (-i) and allocate a terminal (-t)."], ["chaigpt", "Choose our single-container Pod."], ["-- sh", "Run sh inside the container. Some images have no shell."], ["ls /model", "List files in the model directory inside this example container."], ["exit", "Close the shell before running the next command locally."]]],
-      ["kubectl delete pod chaigpt", "No controller replaces this Pod.", "Remove the practice Pod", [["delete", "Remove the specified resource from the current cluster and namespace."], ["pod chaigpt", "Target only this standalone practice Pod. Check your cluster and Pod name first."]]],
-    ], ['pod.yaml', `apiVersion: v1
-kind: Pod
-metadata:
-  name: chaigpt
-spec:
-  containers:
-  - name: chaigpt
-    image: chaigpt:v2`], "Inspect and remove one standalone practice Pod."],
-    ['2-3.html', '2.3 Download the model first', [], ['model.yaml', `apiVersion: v1
-kind: Pod
-metadata:
-  name: chaigpt
-spec:
-  initContainers:
-  - name: get-model
-    image: get-model:v1
-    volumeMounts:
-    - name: model
-      mountPath: /model
-  containers:
-  - name: app
-    image: chaigpt:v3
-    volumeMounts:
-    - name: model
-      mountPath: /model
-  volumes:
-  - name: model
-    emptyDir: {}`]],
-    ['2-4.html', '2.4 Share and inspect logs', [
-      ["kubectl apply -f v3.yaml", "Use the practice cluster and the fictional images from this lesson.", "Create the v3 Pod", [["apply", "Create or update the object described in the file. The old practice Pod was deleted."], ["-f v3.yaml", "Read the local file v3.yaml."]]],
-      ["kubectl get pod chaigpt", "Check setup progress and readiness.", "Inspect one Pod", [["get pod", "Show a snapshot of a single Pod."], ["chaigpt", "Use the name under metadata. Run again to see changes."]]],
-      ["kubectl logs chaigpt -c get-model", "Check the download while the app waits.", "Read setup messages", [["logs chaigpt", "Read printed output from the Pod named chaigpt."], ["-c get-model", "Select the container named get-model."]]],
-      ["kubectl logs chaigpt -c log-shipper", "Check what the helper printed.", "Inspect the shipper", [["logs chaigpt", "Request container output from this Pod."], ["-c log-shipper", "Choose the helper by name. Use -c app for ChaiGPT."]]],
-    ], ['v3.yaml', `apiVersion: v1
-kind: Pod
-metadata:
-  name: chaigpt
-spec:
-  initContainers:
-  - name: get-model
-    image: get-model:v1
-    volumeMounts:
-    - name: model
-      mountPath: /model
-  containers:
-  - name: app
-    image: chaigpt:v3
-    volumeMounts:
-    - name: model
-      mountPath: /model
-    - name: logs
-      mountPath: /logs
-  - name: log-shipper
-    image: log-shipper:v1
-    volumeMounts:
-    - name: logs
-      mountPath: /logs
-  volumes:
-  - name: model
-    emptyDir: {}
-  - name: logs
-    emptyDir: {}`], 'Check the model download and log forwarding in one practice Pod.'],
-    ['3-1.html', '3.1 Who runs what?', [
-      ["kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5", "Use a fresh practice namespace. Skip this if the Deployment from app.yaml already exists there.", "Keep five copies running", [["kubectl create", "Ask the API server to create a new object now."], ["deployment chaigpt", "Choose the object type and its name."], ["--image=chaigpt:v2", "Run the working v2 image in each Pod."], ["--replicas=5", "Request five Pods across the cluster."]]],
-      ["kubectl create job import-chats --image=chaigpt-tools:v1 -- python import.py", "The example tools image includes Python and the import script.", "Import the beta chats", [["create job import-chats", "Create a Job named import-chats with one successful completion as its goal."], ["--image=chaigpt-tools:v1", "Use the image with the scripts."], ["--", "End kubectl options. The rest runs inside the container."], ["python import.py", "Use Python to run the import script."]]],
-      ["kubectl create cronjob nightly-cleanup --image=chaigpt-tools:v1 --schedule=\"0 2 * * *\" -- python cleanup.py", "The schedule uses the controller’s local time zone by default.", "Schedule nightly cleanup", [["create cronjob nightly-cleanup", "Create a schedule named nightly-cleanup that creates Jobs."], ["--image=chaigpt-tools:v1", "Use the same tools image for each run."], ["--schedule=\"0 2 * * *\"", "Minute 0, hour 2, every day of the month, every month, every day of the week. Quotes keep the schedule together."], ["-- python cleanup.py", "Run the cleanup script inside each scheduled Job’s Pod."]]],
-      ["kubectl apply -f collector.yaml", "Use the complete example file below. All images in this lesson are fictional.", "Place a collector on each eligible node", [["apply", "Create the DaemonSet or update its configuration."], ["-f collector.yaml", "Read the local YAML file. Its metadata.name is node-collector."]]],
-      ["kubectl get deploy,jobs,cronjobs,ds", "Read the current namespace. The comma-separated list requests four resource types.", "Check the four workloads", [["get", "Show a snapshot of current resources."], ["deploy", "Deployments. READY compares ready Pods with the target."], ["jobs", "Jobs. COMPLETIONS counts successful finishes against the goal."], ["cronjobs", "CronJobs. SCHEDULE shows when Jobs are due."], ["ds", "DaemonSets. Compare DESIRED and READY with eligible nodes."]]],
-    ], ['collector.yaml', `apiVersion: apps/v1
-kind: DaemonSet
-metadata:
-  name: node-collector
-spec:
-  selector:
-    matchLabels:
-      app: node-collector
-  template:
-    metadata:
-      labels:
-        app: node-collector
-    spec:
-      containers:
-      - name: collector
-        image: node-collector:v1`], 'Run the chat app, import, nightly cleanup and node monitors in a practice cluster.'],
-  ];
+  // Combine custom lessons with the guides derived from each module.
+  const KIT = [...course.earlyKit];
   const ORDER = course.pages;
   for (const [id, module] of Object.entries(course.modules)) {
     module.lessons.forEach((lesson,i) => {
@@ -150,7 +10,7 @@ spec:
       const name = id+'.'+(i+1)+' '+lesson.title;
       const commands = lesson.steps.filter(step => step.parts.length).map(step =>
         [step.code,step.note,step.title,step.parts]);
-      KIT.push([page,name,commands,lesson.files[0],lesson.hook]);
+      KIT.push([page,name,commands,lesson.files[0],lesson.hook.replaceAll("`","")]);
       for (const file of lesson.files.slice(1)) KIT.push([page,name,[],file]);
     });
   }
@@ -159,14 +19,14 @@ spec:
   const at = ORDER.indexOf(page), upto = at < 0 ? ORDER.length : at;
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const got = KIT.filter(([p]) => ORDER.indexOf(p) <= upto).reverse();
-  // One cheat sheet, exam style: all commands first, then all YAML files. Course order; the tag says where you learnt it.
+  // Most recent lessons come first. Each file carries its lesson number.
   const tag = t => `<i class="ltag">${t.split(' ')[0]}</i>`;
-  const seenCmd = new Set(), cmds = [], files = [];
+  const cmds = [], files = [];
+  let commandCount = 0;
   for (const [, t, cs, y, goal] of got) {
     const steps = [];
     for (const [c, w, title, parts] of cs) {
-      if (seenCmd.has(c) && !parts) continue;
-      seenCmd.add(c);
+      commandCount++;
       if (!parts) {
         cmds.push(`<div class="cmd"><pre>${esc(c)}</pre><span>${tag(t)}${w}</span></div>`);
         continue;
@@ -178,12 +38,12 @@ spec:
         </details></div>`);
     }
     if (steps.length) cmds.push(`<div class="guide"><h3>${esc(t)}</h3>
-      <div>Goal: ${esc(goal || 'Run 5 copies of ChaiGPT v2.')}</div>${steps.join('')}</div>`);
+      <div>${esc(goal || 'Run 5 copies of ChaiGPT v2.')}</div>${steps.join('')}</div>`);
     // YAML is folded: only the file name shows until you click it.
     if (y) files.push(`<details class="yf"><summary>${y[0]} ${tag(t)}</summary><pre class="yml">${esc(y[1])}</pre></details>`);
   }
   const body = got.length ? `<input id="kq" type="search" placeholder="Search: logs, init, delete…" aria-label="Search my kit"><p id="knone" hidden>No match.</p>
-    <div class="ktabs" role="tablist"><button data-k="c" class="on">Commands <i>${cmds.reduce((sum,group)=>sum+(group.match(/class="cmd"/g)||[]).length,0)}</i></button><button data-k="y">YAML <i>${files.length}</i></button></div>
+    <div class="ktabs" role="group" aria-label="Kit content"><button aria-pressed="true" data-k="c" class="on">Commands <i>${commandCount}</i></button><button aria-pressed="false" data-k="y">YAML <i>${files.length}</i></button></div>
     <section data-k="c">${cmds.join('')}</section><section data-k="y" hidden>${files.join('')}</section>`
     : '<p>Nothing yet. Your first command comes in 1.2.</p>';
 
@@ -211,7 +71,7 @@ spec:
   #kit section { margin-bottom: 18px } #kit h3 { margin: 0 4px 8px; font-size: 14px; color: var(--accent) }
   #kit pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: #1E2433; color: #BFDDFB; font: 400 12.5px/1.55 ui-monospace, Menlo, monospace; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;   /* light-on-dark looks bold on Mac without this */ white-space: pre-wrap; word-break: break-word; cursor: copy }
   #kit .yml { color: #D5DAE3; white-space: pre; overflow-x: auto } #kit .cmd { margin-bottom: 8px } #kit .cmd span { display: block; margin: 3px 4px 0; font-size: 12.5px; color: var(--muted) }
-  #kit .guide { margin: 16px 0; font-size: 13px; line-height: 1.45 }
+  #kit .guide { overflow-wrap:anywhere; margin: 16px 0; font-size: 13px; line-height: 1.45 }
   #kit .guide h3 { margin: 0 0 2px }
   #kit .guide h4 { margin: 14px 0 5px; font-size: 14px }
   #kit .guide summary { cursor: pointer; color: var(--accent); padding: 4px }
@@ -235,7 +95,7 @@ spec:
   @media (prefers-reduced-motion: reduce) { #kit, #rtabs { transition: none } }`;
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   document.body.insertAdjacentHTML('beforeend', `<button id="ktoggle" aria-label="Show or hide my kit">🧰 My kit</button>
-    <aside id="kit" aria-label="Commands and YAML so far"><h2>My kit</h2><p>Every command and file so far. Click one to copy it.</p>${body}</aside>`);
+    <aside id="kit" aria-label="Commands and YAML so far"><h2>My kit</h2><p>Examples through this lesson. Select a command or file to copy it. Check your cluster before running anything.</p>${body}</aside>`);
   const b = document.body;
   // Line icons (not emoji) so the tabs match the page's colours.
   const ico = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -275,6 +135,11 @@ spec:
     mobileMenu = false;
     for (const d of drawers) localStorage.setItem(d.key, active === d ? 'open' : 'closed');
     fit();
+    if (drawer?.id==='journey') {
+      const panel = document.getElementById('journey');
+      const here = panel.querySelector('.cur');
+      if (here) panel.scrollTop = Math.max(0,here.offsetTop-panel.clientHeight/2);
+    }
   }
   for (const d of drawers) d.button.onclick = () => selectDrawer(active === d ? null : d);
   menu.onclick = () => {
@@ -301,6 +166,18 @@ spec:
   addEventListener('resize', fit);
   addEventListener('pageshow', () => { mobileMenu = false; fit(); });
   fit();
+  const kit = document.getElementById('kit');
+  kit.querySelectorAll('pre').forEach(pre => {
+    pre.tabIndex = 0;
+    pre.setAttribute('role','button');
+    pre.setAttribute('aria-label','Copy '+(pre.closest('.yf')?.querySelector('summary').textContent || pre.textContent));
+  });
+  kit.addEventListener('keydown', e => {
+    if (e.target.matches('pre') && ['Enter',' '].includes(e.key)) {
+      e.preventDefault();
+      e.target.click();
+    }
+  });
   // Search: hide what does not match. A match inside a YAML file opens that file.
   const q = document.getElementById('kq');
   if (q) q.oninput = () => { const v = q.value.trim().toLowerCase(); let any = false;
@@ -316,7 +193,7 @@ spec:
     document.getElementById('knone').hidden = any;
   };
   document.getElementById('kit').onclick = e => { const tb = e.target.closest('.ktabs button');
-    if (tb) { document.querySelectorAll('#kit .ktabs button').forEach(x => x.classList.toggle('on', x === tb));
+    if (tb) { document.querySelectorAll('#kit .ktabs button').forEach(x => { x.classList.toggle('on', x === tb); x.setAttribute('aria-pressed', String(x===tb)); });
       document.querySelectorAll('#kit section').forEach(sec => sec.hidden = sec.dataset.k !== tb.dataset.k); return; }
     const p = e.target.closest('pre'); if (!p) return;
     Promise.resolve().then(() => navigator.clipboard.writeText(p.textContent)).then(() => {

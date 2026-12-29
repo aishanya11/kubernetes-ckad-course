@@ -7,7 +7,7 @@ const root = new URL('../',import.meta.url);
 const read = file => readFileSync(new URL(file,root),'utf8');
 const context = {location:{pathname:'/index.html'}};
 context.window = context;
-const modules = readdirSync(new URL('content/',root)).filter(f => f.endsWith('.js'));
+const modules = readdirSync(new URL('content/',root)).filter(f => f.startsWith('module-') && f.endsWith('.js'));
 const scripts = ['assets/course.js', ...modules.map(file=>'content/'+file)];
 for (const file of scripts) runInNewContext(read(file),context,{filename:file});
 const {course} = context;
