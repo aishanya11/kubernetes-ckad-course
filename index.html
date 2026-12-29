@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.1 What problem does Kubernetes solve?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #FAFAF7; --card: #FFFFFF; --ink: #1F2328; --muted: #656D76; --line: #E4E2DC; --accent: #326CE5; --soft: #EEF3FD; --ok: #1A7F37; --okSoft: #E6F4EA; --bad: #CF222E; --note: #FFF4C2 }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14161A; --card: #1C1F24; --ink: #E6E8EB; --muted: #9AA3AD; --line: #2C3037; --accent: #6E9BFF; --soft: #1D2638; --ok: #3FB950; --okSoft: #17291D; --bad: #F85149; --note: #3A3420 }
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16.5px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif }
+
+  /* Index on the left. Collapses away. */
+  #toggle { position: fixed; top: 14px; left: 14px; z-index: 3; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 17px; cursor: pointer }
+  nav { position: fixed; inset: 0 auto 0 0; width: 280px; padding: 64px 14px 24px; background: var(--card); border-right: 1px solid var(--line); overflow-y: auto; transition: translate .2s; z-index: 2 }
+  body.closed nav { translate: -100% 0 }
+  nav .top { font-size: 13px; color: var(--muted); margin: 0 8px 10px }
+  nav summary, nav .mod { padding: 6px 8px; border-radius: 7px; font-size: 15px; list-style: none }
+  nav summary { cursor: pointer } nav summary::before { content: '▸ '; color: var(--muted) } nav details[open] summary::before { content: '▾ ' }
+  nav .mod { color: var(--muted) } nav .mod::before { content: '  '; white-space: pre } nav .mod small { float: right; font-size: 12px }
+  nav a { display: block; margin-left: 18px; padding: 5px 8px; border-radius: 7px; font-size: 14.5px; color: var(--ink); text-decoration: none }
+  nav a.on { background: var(--soft); color: var(--accent); font-weight: 600 } nav a.soon { color: var(--muted); pointer-events: none }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 48px 28px 60px; transition: padding .2s }
+  @media (min-width: 1000px) { body:not(.closed) main { padding-left: 320px; max-width: 1320px } }
+  .crumb { font-size: 13px; color: var(--muted) }
+  h1 { font-size: 32px; line-height: 1.2; letter-spacing: -.01em; margin: 4px 0 20px }
+
+  /* Two tabs: Question and Answer. The answer slides in from the right. */
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px }
+  .tabs button { padding: 8px 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 600 15px system-ui, sans-serif; cursor: pointer }
+  .tabs button.on { color: var(--ink); border-color: var(--accent) } .tabs button:disabled { opacity: .45; cursor: not-allowed }
+  .view { overflow: hidden; transition: height .35s ease }
+  .track { display: flex; align-items: flex-start; transition: translate .45s cubic-bezier(.2, .7, .2, 1) }
+  .track.ans { translate: -100% 0 }
+  .panel { flex: 0 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start }
+  @media (max-width: 820px) { .panel { grid-template-columns: 1fr } }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(0,0,0,.04) }
+  .stack { display: grid; gap: 24px }
+  h2 { font-size: 12px; letter-spacing: .09em; font-weight: 700; text-transform: uppercase; color: var(--muted); margin: 0 0 10px }
+  .card ul, .card ol { margin: 0; padding-left: 20px } .card li { margin: 3px 0 } .card p { margin: 0 0 8px }
+  code { white-space: nowrap; font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); padding: 1px 6px; border-radius: 5px }
+  .hint { color: var(--muted); font-size: 15px; margin: 0 0 8px }
+  .card ol.qs { margin: 0 0 14px; font-size: 15px } .qs li { margin: 4px 0 }
+
+  svg.dia { width: 100%; height: auto; margin-top: 18px }
+  .dia .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5 } .dia .app { fill: var(--soft); stroke: var(--accent); stroke-width: 1.5 }
+  .dia text { fill: var(--ink); font: 16px system-ui, sans-serif } .dia .m { fill: var(--muted) } .dia .a { fill: var(--accent); font-weight: 600 }
+  .dia .ln { stroke: var(--muted); stroke-width: 1.5; fill: none }
+  /* Answer diagram: each step changes one thing. */
+  svg.dia.ad { margin-top: 4px }
+  .dia .sm { font-size: 14px }
+  .dia g, .dia path { transition: opacity .3s }
+  .dia .off { opacity: 0 }
+  .dia .cp rect { fill: var(--soft); stroke: var(--accent); stroke-width: 1.5; transition: fill .3s, stroke .3s }
+  .dia .cp text { fill: var(--accent); font-weight: 600 }
+  .dia .cp.v2 rect { fill: var(--okSoft); stroke: var(--ok) } .dia .cp.v2 text { fill: var(--ok) }
+  .dia .cp.dead rect { fill: none; stroke: var(--bad); stroke-dasharray: 4 3 } .dia .cp.dead text { fill: var(--bad) }
+  .dia .note rect { fill: var(--note); stroke: none }
+  .dia .watch rect { fill: none; stroke: var(--muted); stroke-dasharray: 4 3 }
+  .cap { color: var(--muted); font-size: 14px; margin: 6px 0 0 }
+
+  textarea { width: 100%; min-height: 150px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; resize: vertical }
+  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px }
+  .go { margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 9px; background: var(--accent); color: #fff; font: 600 15px system-ui, sans-serif; cursor: pointer }
+  .go:disabled { opacity: .45; cursor: not-allowed }
+  .tabs { position: relative; align-items: center }
+  .tabs .bulb { margin: 0 0 0 auto; padding: 0; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; border-color: #7C4A03; background: #7C4A03; font-size: 17px; cursor: pointer }
+  .tip { position: absolute; right: 0; top: 46px; z-index: 1; width: 320px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.08); font-size: 15px }
+  .tip b { color: var(--accent) }
+  .tip code, .tip pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-width: 100% }
+  .tip { overflow-wrap: anywhere; box-sizing: border-box; max-width: calc(100vw - 90px) }
+
+  /* Back / Next: always at the bottom. */
+  main { padding-bottom: 120px }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); transition: padding .2s }
+  .bar .in { max-width: 1000px; margin: 0 auto; padding: 12px 28px; display: flex; justify-content: space-between }
+  @media (min-width: 1000px) { body:not(.closed) .bar { padding-left: 280px } body:not(.closed) .bar .in { padding-left: 40px; max-width: 1040px } }
+  .step { padding: 9px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer }
+  .step:disabled { opacity: .4; cursor: not-allowed } #next:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff }
+
+  .need { padding: 12px 14px; margin: 0 -14px 4px; border-radius: 10px; border-left: 3px solid transparent; cursor: pointer; transition: background .2s } .need:hover { background: var(--bg) } .need.on { background: var(--soft); border-left-color: var(--accent) } .need.on b { color: var(--accent) }
+  .need b { font-size: 16.5px } .need p { margin: 4px 0 0; font-size: 15.5px; color: var(--muted) } .need.on p { color: var(--ink) }
+  .map { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 14px 0 16px; padding: 14px 16px; background: var(--card); border-radius: 9px; font-size: 15px }
+  .map b { color: var(--accent) }
+  .big { background: var(--soft); border-color: transparent }
+  @media (prefers-reduced-motion: reduce) { nav, main, .bar, .view, .track { transition: none } }
+
+  /* ---- Look v2: warm page, diagram on a whiteboard stage, colour = meaning ---- */
+  :root { --bg: #F6F5F1; --ink: #1B1F3B; --muted: #5C6378; --line: #E3E1DA; --accent: #3B5BDB; --soft: #EDF2FF; --stage: #EEF2FA; --dot: #CCD5E8 }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121420; --ink: #E7E9F3; --muted: #9AA1B5; --line: #2A2E40; --accent: #7C9CFF; --soft: #1C2340; --stage: #171B2C; --dot: #2C3350 } }
+  .stage { grid-column: 1 / -1; padding: 26px 28px; border-radius: 16px; border: 1px solid var(--line);
+           background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 18px 18px, var(--stage) }
+  #pQ .stage { padding: 20px 28px } #pQ .stage svg { display: block; max-width: 600px; margin: 0 auto }
+  #pA { grid-template-columns: 2fr 3fr }
+  #pA .stage { grid-column: auto }
+  @media (max-width: 820px) { #pA { grid-template-columns: 1fr } }
+  .card { box-shadow: 0 1px 3px rgba(27,31,59,.06) }
+  .dia .box { fill: var(--card); stroke: #C9CEDD; stroke-width: 1.5 }
+  .dia .app, .dia .cp rect { fill: var(--accent); stroke: var(--accent) }
+  .dia .a, .dia .cp text { fill: #fff; font-weight: 600 }
+  .dia .cp.v2 rect { fill: var(--ok); stroke: var(--ok) } .dia .cp.v2 text { fill: #fff }
+  .dia .note rect { fill: #FFE8A3 } .dia .note text { fill: #5C4300 }
+  .dia .ln { stroke: #8D95AB; stroke-width: 1.8 }
+
+  .turn { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start }
+  .turn textarea { min-height: 190px; margin-top: 28px }
+  #pQ > .card:not(.turn) { border-top: 3px solid var(--accent) }
+  @media (max-width: 820px) { .turn { grid-template-columns: 1fr } .turn textarea { margin-top: 0 } }
+  /* Tiles (used by the Answer tab steps) */
+  .goals { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }
+  .goals h2 { grid-column: 1 / -1; margin: 6px 0 -4px }
+  .goal { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent) }
+  .goal b { flex: 0 0 auto; min-width: 46px; height: 46px; padding: 0 8px; display: grid; place-items: center; border-radius: 12px; background: var(--soft); color: var(--accent); font-size: 20px }
+  .goal span { font-size: 15.5px; line-height: 1.4 }
+  @media (max-width: 820px) { .goals { grid-template-columns: 1fr } }
+  /* Answer steps: numbered badges */
+
+  /* Answer tab uses the same skeleton as the Question tab: stage, tiles, one wide card */
+  #pA { grid-template-columns: 1fr } #pA .stage { grid-column: 1 / -1 } #pA .stage svg { display: block; max-width: 560px; margin: 0 auto }
+  .steps { grid-template-columns: repeat(5, 1fr) } .sub { text-transform: none; letter-spacing: 0; font-weight: 400 }
+  .need.goal { margin: 0; padding: 14px; border-left: 1px solid var(--line); border-top-width: 3px; border-top-color: var(--line); flex-direction: column; align-items: flex-start; gap: 10px; cursor: pointer }
+  .need.goal b { min-width: 34px; height: 34px; font-size: 16px; border-radius: 50% }
+  .need.goal.on { border-top-color: var(--accent); background: var(--soft) } .need.goal.on b { background: var(--accent); color: #fff } .need.goal.on span { color: var(--accent); font-weight: 600 }
+  .say { grid-column: 1 / -1; border-left: 4px solid var(--accent) } .say b { font-size: 18px } .say p { margin: 6px 0 0; font-size: 16.5px; line-height: 1.55 }
+  #pA .big { grid-column: 1 / -1 }
+  @media (max-width: 820px) { .steps { grid-template-columns: 1fr 1fr } }
+
+  /* Easy reading (ADHD-friendly): bigger text, more space, short lines, calm contrast, plain headings */
+  :root { --muted: #464C63 } @media (prefers-color-scheme: dark) { :root { --muted: #B4BACB } }
+  body { font: 18px/1.7 "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif }
+  .dia text, .tabs button, .need.goal b { font-family: "Atkinson Hyperlegible", system-ui, sans-serif }
+  h2 { font-size: 19px; letter-spacing: 0; text-transform: none; color: var(--ink); margin: 0 0 12px }
+  .sub { font-size: 16px; color: var(--muted) }
+  .card li { margin: 8px 0 } .hint, .card ol.qs, .map, .goal span { font-size: 18px } .qs li { margin: 10px 0 }
+  .card ul, .card ol, .card p, .say p { max-width: 68ch }
+  #pQ > .card { grid-column: 1 / -1 }
+  .say b { font-size: 20px } .say p { font-size: 18px; line-height: 1.7 }
+  .turn textarea { margin-top: 44px; font-size: 18px }
+
+  /* Compact pass: same easy font, smaller and tighter */
+  body { font-size: 16px; line-height: 1.55 }
+  h2 { font-size: 16.5px; margin: 0 0 6px }
+  .card { padding: 16px 22px } .stage { padding: 16px 24px } #pQ .stage { padding: 12px 24px } #pQ .stage svg { max-width: 520px }
+  .card li { margin: 2px 0 } .qs li { margin: 4px 0 } .hint, .card ol.qs, .map, .goal span, .say p { font-size: 16px }
+  .say b { font-size: 17px } .sub { font-size: 14px }
+  .panel { gap: 14px } .goals { gap: 12px } .goal { padding: 10px 12px }
+  .turn textarea { min-height: 150px; margin-top: 30px; font-size: 16px }
+  .map { padding: 10px 14px; gap: 4px 16px; margin: 10px 0 }
+  #pA .stage svg { max-width: 480px }
+  .turn { grid-template-columns: 1fr; gap: 10px } .turn textarea { margin-top: 0; min-height: 120px }
+
+  /* Question tab = Answer tab format: stage on top, tile rows, one wide card */
+  .have { grid-template-columns: repeat(4, 1fr) }
+  .goal { padding: 10px 12px; gap: 10px } .goal b { min-width: 34px; height: 34px; font-size: 16px; border-radius: 50% } .goal span { font-size: 15.5px; line-height: 1.4 }
+  #pQ .goal { border-top-color: var(--line) }
+  .turn h2 { margin-bottom: 4px }
+  @media (max-width: 900px) { .have { grid-template-columns: 1fr 1fr } }
+  /* Slide card: one step at a time */
+  .slide { grid-column: 1 / -1; min-height: 150px; display: flex; flex-direction: column; gap: 6px }
+  .slide .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--muted); font-weight: 700 }
+  .dots { display: flex; gap: 8px } .dots button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--muted); font: 700 14px inherit; cursor: pointer } .dots button:hover { border-color: var(--accent) } .dots button.done { background: var(--soft); color: var(--accent); border-color: var(--soft) } .dots button.on { background: var(--accent); color: #fff; border-color: var(--accent) }
+  .slide .top { order: -1 } .keys { font-size: 13px; color: var(--muted); font-weight: 400 }
+  #body { flex: 1 } #body .bigp p { margin: 6px 0 0 } .bigp .map { max-width: 520px }
+  nav { display: flex; flex-direction: column } .credit { margin: auto 8px 0; padding-top: 24px; font-size: 12.5px; font-style: italic; color: var(--muted) }
+  /* CKAD buddy: a friendly smiling bulb */
+  .tip { top: 50%; right: 62px; translate: 0 -30% } .tip::before { content: ''; position: absolute; top: 22px; right: -7px; width: 12px; height: 12px; background: var(--card); border-right: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg) }
+  .tabs .bulb[hidden] { display: none !important }
+  .tabs .bulb { width: auto; height: auto; padding: 2px; display: flex; align-items: center; gap: 6px; border: 0; border-radius: 50%; background: none }
+  .tabs .bulb:hover { background: #FFF8DB } .tabs .bulb svg { display: block }
+  .story { margin: 0 0 14px; font-size: 19px; line-height: 1.5 }
+  .dia .tag rect { fill: #E8590C } .dia .tag text { fill: #fff; font-size: 12.5px; font-weight: 700 } .dia .brk { fill: none; stroke: #E8590C; stroke-width: 2 }
+</style>
+</head>
+<body>
+<button id="toggle" aria-label="Show or hide lessons">☰</button>
+<nav aria-label="Lessons">
+  <div class="top">Kubernetes, up to CKAD</div>
+  <div class="mod">0 · Setup <small>soon</small></div>
+  <details open>
+    <summary>1 · Foundations</summary>
+    <a class="on" href="index.html">1.1 The problem it solves</a>
+    <a href="1-2.html">1.2 What's inside a cluster</a>
+    <a href="1-3.html">1.3 Objects and desired state</a>
+    <a href="1-q.html">✓ Quick check</a>
+  </details>
+  <details>
+    <summary>2 · Pods</summary>
+    <a href="2-1.html">2.1 Why Pods?</a>
+    <a href="2-2.html">2.2 Your first Pod</a>
+    <a href="2-3.html">2.3 Many containers, one Pod</a>
+    <a href="2-q.html">✓ Quick check</a>
+  </details>
+  <details>
+    <summary>3 · Workloads</summary>
+    <a href="3-1.html">3.1 Who runs what?</a>
+    <a href="3-2.html">3.2 Pods that come back</a>
+    <a href="3-3.html">3.3 Jobs and CronJobs</a>
+    <a href="3-q.html">✓ Quick check</a>
+  </details>
+  <div class="mod">4 · Rollouts <small>soon</small></div>
+  <div class="mod">5 · Config &amp; security <small>soon</small></div>
+  <div class="mod">6 · Networking <small>soon</small></div>
+  <div class="mod">7 · Storage <small>soon</small></div>
+  <div class="mod">8 · Debugging <small>soon</small></div>
+  <div class="mod">9 · Exam prep <small>soon</small></div>
+  <p class="credit">Made with <span style="color:#E03131;font-style:normal">♥</span> by Aishanya</p>
+</nav>
+
+<main>
+  <div class="crumb">1 · Foundations</div>
+  <h1>What problem does Kubernetes solve?</h1>
+  <p class="story">Meet <b>ChaiGPT</b> ☕, a small AI chat app you built. Last night it went viral. You are the only engineer.</p>
+
+  <div class="tabs" role="tablist">
+    <button id="tabQ" class="on" role="tab">Question</button>
+    <button id="tabA" role="tab" disabled>Answer</button>
+    <button class="bulb" id="bulb" aria-label="Open CKAD buddy tip" hidden><svg viewBox="0 0 52 48" width="48" height="44" aria-hidden="true"><path d="M20 3a14 14 0 0 0-8 25.5c1.6 1.2 2.5 3 2.5 5V35h11v-1.5c0-2 .9-3.8 2.5-5A14 14 0 0 0 20 3z" fill="#FFD43B" stroke="#C99700" stroke-width="2"/><circle cx="15" cy="16" r="1.8" fill="#5C4300"/><circle cx="25" cy="16" r="1.8" fill="#5C4300"/><path d="M14 21q6 6 12 0" fill="none" stroke="#5C4300" stroke-width="2" stroke-linecap="round"/><rect x="14" y="37" width="12" height="3.5" rx="1.5" fill="#9AA1B5"/><rect x="15.5" y="42" width="9" height="3.5" rx="1.5" fill="#9AA1B5"/><g><rect x="33" y="1" width="18" height="12" rx="6" fill="#fff" stroke="#3B5BDB" stroke-width="1.6"/><path d="M37 12.5 l-2 4 l5 -3.5" fill="#fff" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round"/><circle cx="38" cy="7" r="1.1" fill="#3B5BDB"/><circle cx="42" cy="7" r="1.1" fill="#3B5BDB"/><circle cx="46" cy="7" r="1.1" fill="#3B5BDB"/></g></svg></button>
+    <div class="tip" id="tip" hidden><b>CKAD buddy says…</b><br> you won't build any of this. You'll write YAML that states the goal.</div>
+  </div>
+
+  <div class="view" id="view">
+    <div class="track" id="track">
+
+      <section class="panel" id="pQ">
+        <div class="stage"><svg class="dia" viewBox="0 0 600 200" role="img" aria-label="Users go to chaigpt.com, which points to machine-1. machine-1 runs one copy of chaigpt v1. machine-2 and machine-3 are empty.">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8A9099"/></marker></defs>
+            <rect class="box" x="6" y="76" width="96" height="48" rx="10"/><text x="54" y="105" text-anchor="middle">👥 Users</text>
+            <path class="ln" d="M102 100 H150" marker-end="url(#ar)"/>
+            <rect class="box" x="154" y="80" width="112" height="40" rx="20"/><text x="210" y="105" text-anchor="middle">chaigpt.com</text>
+            <path class="ln" d="M266 100 C 300 100, 300 36, 334 36" marker-end="url(#ar)"/>
+            <rect class="box" x="338" y="10" width="256" height="52" rx="10"/><text class="m" x="352" y="41">machine-1</text>
+            <rect class="app" x="450" y="21" width="130" height="30" rx="7"/><text class="a" x="515" y="41" text-anchor="middle">chaigpt:v1</text>
+            <rect class="box" x="338" y="74" width="256" height="52" rx="10"/><text class="m" x="352" y="105">machine-2</text><text class="m" x="515" y="105" text-anchor="middle">empty</text>
+            <rect class="box" x="338" y="138" width="256" height="52" rx="10"/><text class="m" x="352" y="169">machine-3</text><text class="m" x="515" y="169" text-anchor="middle">empty</text>
+          </svg></div>
+        <div class="goals have">
+          <h2>What you have</h2>
+          <div class="goal"><b>1</b><span>3 machines, switched on and connected</span></div>
+          <div class="goal"><b>2</b><span>Docker on each machine</span></div>
+          <div class="goal"><b>3</b><span>Your app as an image: <code>chaigpt:v1</code></span></div>
+          <div class="goal"><b>4</b><span>Users open <code>chaigpt.com</code>. It points to machine-1</span></div>
+        </div>
+        <div class="goals">
+          <h2>Your goal</h2>
+          <div class="goal"><b>1</b><span>5 copies of the app, on these 3 machines</span></div>
+          <div class="goal"><b>2</b><span>A crashed copy restarts by itself. No human</span></div>
+          <div class="goal"><b>3</b><span>Move everyone to v2 with zero downtime</span></div>
+        </div>
+        <div class="card turn say">
+          <div>
+          <h2>Your turn</h2>
+            <p class="hint">Pretend Kubernetes doesn't exist. You only have SSH and Docker. How would you handle these?</p>
+            <ol class="qs">
+              <li>Which machine gets which copy? How do you start them?</li>
+              <li>Users only know <code>chaigpt.com</code>. How do they reach all 5 copies?</li>
+              <li>A copy crashes at 3 AM and you're asleep. What brings it back?</li>
+              <li>v2 is ready. How do you switch with no downtime?</li>
+            </ol>
+          </div>
+          <div>
+            <textarea id="answer" aria-label="Your answer" placeholder="1. …&#10;2. …&#10;3. …&#10;4. …"></textarea>
+            <button class="go" id="see" disabled>See answer →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="pA">
+        <div class="stage">
+          <svg class="dia ad" id="dA" viewBox="0 0 456 230" role="img" aria-label="Diagram of the step you picked.">
+              <g class="note" id="note"><rect x="102" y="8" width="194" height="58" rx="8"/><text x="116" y="32">Note: 5 copies of v2</text><text x="116" y="54" class="sm" style="fill:var(--ok)">✓ 5 running</text></g>
+              <rect class="box" x="4" y="96" width="76" height="40" rx="10"/><text x="42" y="121" text-anchor="middle" class="sm">👥 Users</text>
+              <path class="ln" d="M80 116 H98" marker-end="url(#ar)"/>
+              <rect class="box" x="102" y="98" width="100" height="36" rx="18"/><text x="152" y="121" text-anchor="middle" class="sm">chaigpt.com</text>
+              <path class="ln" id="direct" d="M202 116 C 260 116, 280 39, 316 39" marker-end="url(#ar)"/>
+              <g id="lb">
+                <path class="ln" d="M202 116 H218" marker-end="url(#ar)"/>
+                <rect class="box" x="222" y="90" width="74" height="52" rx="10"/><text x="259" y="112" text-anchor="middle" class="sm">load</text><text x="259" y="129" text-anchor="middle" class="sm">balancer</text>
+                <path class="ln" d="M296 116 C 308 116, 304 39, 316 39" marker-end="url(#ar)"/>
+                <path class="ln" d="M296 116 H316" marker-end="url(#ar)"/>
+                <path class="ln" d="M296 116 C 308 116, 304 191, 316 191" marker-end="url(#ar)"/>
+              </g>
+              <g class="watch" id="watch"><rect x="102" y="166" width="194" height="50" rx="8"/><text x="199" y="196" text-anchor="middle" class="sm">👀 watcher script</text></g>
+              <rect class="box" x="320" y="8" width="130" height="62" rx="10"/><text class="m sm" x="332" y="28">machine-1</text>
+              <rect class="box" x="320" y="84" width="130" height="62" rx="10"/><text class="m sm" x="332" y="104">machine-2</text>
+              <rect class="box" x="320" y="160" width="130" height="62" rx="10"/><text class="m sm" x="332" y="180">machine-3</text>
+              <g class="cp"><rect x="332" y="37" width="50" height="26" rx="7"/><text x="357" y="55" text-anchor="middle">v1</text></g>
+              <g class="cp"><rect x="388" y="37" width="50" height="26" rx="7"/><text x="413" y="55" text-anchor="middle">v1</text></g>
+              <g class="cp"><rect x="332" y="113" width="50" height="26" rx="7"/><text x="357" y="131" text-anchor="middle">v1</text></g>
+              <g class="cp"><rect x="388" y="113" width="50" height="26" rx="7"/><text x="413" y="131" text-anchor="middle">v1</text></g>
+              <g class="cp"><rect x="332" y="189" width="50" height="26" rx="7"/><text x="357" y="207" text-anchor="middle">v1</text></g>
+            </svg>
+        </div>
+        <div class="card say slide">
+          <div class="top"><span><span id="cnt"></span> <span class="keys">· click a number, or use ← →</span></span><span class="dots" id="dots"></span></div>
+          <div id="body"></div>
+        </div>
+        <div hidden id="data">
+          <div class="goal need" data-t="First, you place the copies."><b>1</b><span>Place the copies</span><p hidden>You check free space on each machine. Say 2 on machine-1, 2 on machine-2, 1 on machine-3. Then you SSH in and <code>docker run</code> each one.</p></div>
+          <div class="goal need" data-t="Then, you give users one address."><b>2</b><span>One address</span><p hidden>You put a load balancer behind <code>chaigpt.com</code> and add all 5 copies to it.</p></div>
+          <div class="goal need" data-t="Then, you write a watcher."><b>3</b><span>A watcher</span><p hidden>A script checks each copy every few seconds and restarts any that die. A whole machine dies? Now the script must move its copies to another machine and update the load balancer too.</p></div>
+          <div class="goal need" data-t="When v2 comes, you swap slowly."><b>4</b><span>Swap to v2 slowly</span><p hidden>Start one v2 copy, add it to the load balancer, remove one v1 copy. Repeat 5 times. If v2 breaks, undo it all.</p></div>
+          <div class="goal need" data-t="And you keep a note."><b>5</b><span>Keep a note</span><p hidden>"5 copies of v2 should be running." After every change, you check the machines against the note and fix the gap.</p></div>
+          <div class="need" data-t="Now, the big idea"><div class="c"><p>That's a lot of work, and it never stops. <b>Kubernetes does all of it for you.</b></p>
+            <div class="map">
+              <span>Placing copies</span><b>Scheduler</b>
+              <span>One address</span><b>Service</b>
+              <span>Restarting crashed copies</span><b>Self-healing</b>
+              <span>Swapping to v2 slowly</span><b>Deployment</b>
+              <span>The note</span><b>Desired state</b>
+            </div>
+            <p>You only write the note. Kubernetes keeps checking and fixes any gap.</p>
+            <p style="margin:0">If you thought "I'd build a tool to do all this", that tool is Kubernetes.</p>
+          </div></div></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<div class="bar"><div class="in">
+  <button class="step" id="prev" disabled>← Back</button>
+  <button class="step" id="next" disabled>Next →</button>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Index: open/closed is remembered. Starts closed on small screens.
+const saved = localStorage.getItem('idx');
+if (saved === 'closed' || (saved === null && innerWidth < 1000)) document.body.classList.add('closed');
+$('toggle').onclick = () => localStorage.setItem('idx', document.body.classList.toggle('closed') ? 'closed' : 'open');
+
+// Question -> Answer. The view takes the height of the visible panel, so there is no empty space.
+// Back / Next walk the steps: Question -> Answer -> next lesson.
+const isAns = () => $('track').classList.contains('ans');
+const typed = () => $('answer').value.trim().length >= 10;
+const fit = () => ($('view').style.height = $(isAns() ? 'pA' : 'pQ').offsetHeight + 'px');
+const show = ans => {
+  $('track').classList.toggle('ans', ans);
+  $('tabQ').classList.toggle('on', !ans); $('tabA').classList.toggle('on', ans);
+  $('bulb').hidden = !ans; $('tip').hidden = true;
+  $('prev').disabled = !ans;
+  $('next').textContent = ans ? 'Next: 1.2 →' : 'Next →';
+  $('next').disabled = !ans && !typed();
+  if (ans) show1(Math.min(+localStorage.getItem('step-1.1') || 1, N));
+  fit();
+  scrollTo({ top: 0, behavior: 'smooth' });
+};
+// Keep the reader's answer across reloads and visits (saved only in this browser).
+$('answer').value = localStorage.getItem('ans-1.1') || '';
+$('answer').oninput = () => { localStorage.setItem('ans-1.1', $('answer').value); const ok = typed(); $('see').disabled = $('tabA').disabled = !ok; if (!isAns()) $('next').disabled = !ok; };
+$('answer').oninput();
+$('see').onclick = $('tabA').onclick = () => show(true);
+$('next').onclick = () => (isAns() ? (location.href = '1-2.html') : show(true));
+$('tabQ').onclick = $('prev').onclick = () => show(false);
+
+// Bulb opens the tip. Click anywhere else to close it.
+$('bulb').onclick = e => { e.stopPropagation(); $('tip').hidden = !$('tip').hidden; };
+document.onclick = e => { if (!$('tip').contains(e.target)) $('tip').hidden = true; };
+// Answer diagram. Click a step: the diagram shows that step, one change at a time.
+const steps = [...document.querySelectorAll('.need')];
+const copies = [...document.querySelectorAll('#dA .cp')];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timers = [];
+const later = (ms, f) => (calm ? f() : timers.push(setTimeout(f, ms)));
+const mark = (c, cls) => { c.classList.remove('v2', 'dead'); if (cls) c.classList.add(cls); c.querySelector('text').textContent = cls === 'dead' ? '✕' : cls || 'v1'; };
+function go(n) {
+  timers.forEach(clearTimeout); timers = [];
+  steps.forEach((s, i) => s.classList.toggle('on', i === n - 1));
+  copies.forEach(c => { c.classList.remove('off'); mark(c, n >= 5 ? 'v2' : ''); });
+  $('direct').classList.toggle('off', n >= 2);
+  $('lb').classList.toggle('off', n < 2);
+  $('watch').classList.toggle('off', n < 3);
+  $('note').classList.toggle('off', n < 5);
+  if (n === 1) copies.forEach((c, i) => { c.classList.add('off'); later(300 * (i + 1), () => c.classList.remove('off')); });
+  if (n === 3) { mark(copies[2], 'dead'); later(1000, () => mark(copies[2], '')); }
+  if (n === 4) copies.forEach((c, i) => later(600 * (i + 1), () => mark(c, 'v2')));
+}
+// One step at a time, like slides. The last slide is the big idea.
+const all = [...document.querySelectorAll('#data .need')], N = all.length;
+const TAGS = [[160, 74, "Desired state"], [259, 88, "Service"], [199, 166, "Self-healing"], [385, 77, "Scheduler"], [385, 153, "Deployment"]], EXTRA = "";
+// Wrap-up only: orange stickers name each new term right on the diagram.
+{ const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'tags'; g.classList.add('off');
+  g.innerHTML = EXTRA + TAGS.map(([x, y, t]) => { const w = [...t].length * 7.3 + 18; return `<g class="tag"><rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${t}</text></g>`; }).join('');
+  $('dA').append(g); }
+
+all.forEach((_, i) => { const d = document.createElement('button'); d.textContent = i < N - 1 ? i + 1 : '★'; d.setAttribute('aria-label', i < N - 1 ? 'Step ' + (i + 1) : 'Wrap-up'); d.onclick = () => show1(i + 1); $('dots').append(d); });
+function show1(n) {
+  localStorage.setItem('step-1.1', n);
+  go(Math.min(n, N - 1));
+  $('tags').classList.toggle('off', n < N);
+  const st = all[n - 1];
+  $('cnt').textContent = n < N ? 'Step ' + n + ' of ' + (N - 1) : 'Wrap-up';
+  $('body').innerHTML = '<b>' + st.dataset.t + '</b>' + (n < N ? '<p>' + st.querySelector('p').innerHTML + '</p>' : '<div class="bigp">' + st.querySelector('.c').innerHTML + '</div>');
+  fit(); [...$('dots').children].forEach((d, i) => { d.classList.toggle('done', i < n - 1); d.classList.toggle('on', i === n - 1); });
+
+}
+show1(Math.min(+localStorage.getItem('step-1.1') || 1, N));
+// Arrow keys work too.
+addEventListener('keydown', e => { if (e.target.tagName === 'TEXTAREA' || !isAns()) return; const n = +localStorage.getItem('step-1.1') || 1; if (e.key === 'ArrowRight' && n < N) show1(n + 1); if (e.key === 'ArrowLeft' && n > 1) show1(n - 1); });
+addEventListener('resize', fit); fit();
+</script>
+<script src="journey.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>
