@@ -27,7 +27,7 @@
   const next = pages[index+1] || 'index.html';
   $('prev').onclick = () => location.href = pages[index-1] || 'index.html';
   $('next').textContent = next === 'index.html' ? 'Course home →' : 'Next: '+ (quiz ? 'Module '+next[0] : next.includes('-q') ? 'Quick check' : next.slice(0,3).replace('-','.')) +' →';
-  $('next').onclick = () => location.href = next;
+  $('next').onclick = () => location.href = page === '0-2.html' ? next+'?setup' : next;
   let picks = [];
   if (quiz) {
     try {

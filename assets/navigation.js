@@ -1,5 +1,5 @@
 (() => {
-  const {modules, page, escape} = course;
+  const {modules, page} = course;
   const nav = document.querySelector('nav');
   const list = document.createDocumentFragment();
   for (const [id, module] of Object.entries(modules)) {
@@ -28,6 +28,13 @@
     if (current && current.offsetTop > innerHeight - 80) nav.scrollTop = current.offsetTop - innerHeight / 2;
   } else {
     document.querySelector('#syllabus').append(list);
+  }
+  function restore() {
+    if (nav) {
+      localStorage.setItem('last-page',page);
+      return;
+    }
+    document.querySelector('.resume')?.remove();
     const recent = localStorage.getItem('last-page');
     if (course.pages.includes(recent)) {
       const link = document.querySelector('#syllabus a[href="'+recent+'"]');
@@ -38,5 +45,6 @@
       document.querySelector('.start').before(resume);
     }
   }
-  if (nav) localStorage.setItem('last-page',page);
+  restore();
+  addEventListener('pageshow', restore);
 })();

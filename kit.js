@@ -158,7 +158,7 @@ spec:
   const page = location.pathname.split('/').pop() || '1-1.html';
   const at = ORDER.indexOf(page), upto = at < 0 ? ORDER.length : at;
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const got = KIT.filter(([p]) => ORDER.indexOf(p) <= upto && (p[0] !== '0' || page[0] === '0')).reverse();
+  const got = KIT.filter(([p]) => ORDER.indexOf(p) <= upto).reverse();
   // One cheat sheet, exam style: all commands first, then all YAML files. Course order; the tag says where you learnt it.
   const tag = t => `<i class="ltag">${t.split(' ')[0]}</i>`;
   const seenCmd = new Set(), cmds = [], files = [];
@@ -309,7 +309,12 @@ spec:
         if (el.matches('.yf')) el.open = !!v && hit; });
       sec.querySelectorAll('.guide').forEach(group => group.hidden = !group.querySelector('.cmd:not([hidden])'));
       document.querySelector(`#kit .ktabs [data-k="${sec.dataset.k}"] i`).textContent = n; any ||= n > 0; });
-    document.getElementById('knone').hidden = any; };
+    const selected = document.querySelector('#kit section:not([hidden])');
+    if (any && !selected.querySelector('.cmd:not([hidden]),.yf:not([hidden])')) {
+      document.querySelector('#kit .ktabs button:not(.on)').click();
+    }
+    document.getElementById('knone').hidden = any;
+  };
   document.getElementById('kit').onclick = e => { const tb = e.target.closest('.ktabs button');
     if (tb) { document.querySelectorAll('#kit .ktabs button').forEach(x => x.classList.toggle('on', x === tb));
       document.querySelectorAll('#kit section').forEach(sec => sec.hidden = sec.dataset.k !== tb.dataset.k); return; }

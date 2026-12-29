@@ -322,6 +322,7 @@
 
 <script src="cluster-diagram.js"></script>
 <script>
+const fromSetup = new URLSearchParams(location.search).has('setup');
 const $ = id => document.getElementById(id);
 
 // Index: open/closed is remembered. Starts closed on small screens.
@@ -343,7 +344,7 @@ const show = (ans, restoring = false) => {
   $('tabQ').classList.toggle('on', !ans); $('tabA').classList.toggle('on', ans);
   $('bulb').hidden = !ans; $('tip').hidden = true;
   $('prev').disabled = false;
-  $('prev').textContent = ans ? '← Question' : '← Home';
+  $('prev').textContent = ans ? '← Question' : fromSetup ? '← 0.2' : '← Home';
   $('next').textContent = ans ? 'Next: 1.2 →' : 'Next →';
   $('next').disabled = !ans && !typed();
   if (ans) show1(Math.min(+localStorage.getItem('step-1.1') || 1, N));
@@ -360,7 +361,7 @@ $('answer').oninput();
 $('see').onclick = $('tabA').onclick = () => show(true);
 $('next').onclick = () => (isAns() ? (location.href = '1-2.html') : show(true));
 $('tabQ').onclick = () => show(false);
-$('prev').onclick = () => isAns() ? show(false) : location.assign('index.html');
+$('prev').onclick = () => isAns() ? show(false) : location.assign(fromSetup ? '0-2.html' : 'index.html');
 
 // Bulb opens the tip. Click anywhere else to close it.
 $('bulb').onclick = e => { e.stopPropagation(); $('tip').hidden = !$('tip').hidden; };
@@ -391,6 +392,8 @@ addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.t
 <script src="content/module-3.js"></script>
 <script src="content/module-4.js"></script>
 <script src="content/module-5.js"></script>
+<script src="content/module-6.js"></script>
+<script src="content/module-7.js"></script>
 <script src="assets/navigation.js"></script>
 <script src="journey.js"></script>
 <script src="kit.js"></script>

@@ -79,12 +79,13 @@
     <aside id="journey" aria-label="ChaiGPT's journey"><div class="score"><small>ChaiGPT users</small><b>${users ? fmt(users) : '0'}</b>
     <div class="bar2"><i style="width:${pct}%"></i></div><small style="margin-top:8px">Open lessons and finish quizzes to grow. Goal: 1 million.</small></div>${rows}</aside>`);
   function refreshProgress() {
+    for (const href of JSON.parse(localStorage.getItem('course-visits') || '[]')) seen.add(href);
     const total = countUsers();
     const panel = document.getElementById('journey');
     panel.querySelector('.score b').textContent = fmt(total);
     panel.querySelector('.bar2 i').style.width = Math.log10(Math.max(total, 1)) / 6 * 100 + '%';
-    for (const link of panel.querySelectorAll('a.cp')) {
-      const complete = quizDone(link.getAttribute('href'));
+    for (const link of panel.querySelectorAll('a.rung')) {
+      const complete = done([link.getAttribute('href')]);
       link.classList.toggle('ok', complete);
       link.querySelector('.n').textContent = complete ? '✓' : '';
     }
