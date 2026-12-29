@@ -7,7 +7,7 @@
     ]],
     ['1-3.html', '1.3 Objects and desired state', [
       ['kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5 --dry-run=client -o yaml > app.yaml',
-        'Skip this if you already have app.yaml. This writes a local file and leaves the cluster unchanged.',
+        'Skip this if you already have app.yaml. This writes a local draft. Add the memory request shown in My Kit before applying.',
         'Generate app.yaml (optional)', [
           ['create deployment chaigpt', 'Name the Deployment chaigpt.'],
           ['--image=chaigpt:v2', 'Use version v2 of the ChaiGPT image from the story.'],
@@ -45,7 +45,10 @@ spec:
     spec:
       containers:
         - name: chaigpt
-          image: chaigpt:v2  # fictional image`]],
+          image: chaigpt:v2  # fictional image
+          resources:
+            requests:
+              memory: 2Gi`]],
     ['2-2.html', '2.2 Your first Pod', [
       ["kubectl run chaigpt --image=chaigpt:v2 --dry-run=client -o yaml > pod.yaml", "Example only. The image is fictional.", "Write the file on your laptop", [["kubectl run chaigpt", "Ask kubectl to create a Pod named chaigpt."], ["--image=chaigpt:v2", "Use version v2 of our fictional app image."], ["--dry-run=client", "Prepare the object without creating it in the cluster."], ["-o yaml", "Print the result in YAML format."], ["> pod.yaml", "Your shell saves the output to this file, replacing any existing contents."]]],
       ["kubectl apply -f pod.yaml", "Created does not mean ready.", "Create one standalone Pod", [["apply", "Create the object if missing or apply changes to an existing object."], ["-f pod.yaml", "Read the desired configuration from this file."]]],
@@ -138,63 +141,31 @@ spec:
       containers:
       - name: collector
         image: node-collector:v1`], 'Run the chat app, import, nightly cleanup and node monitors in a practice cluster.'],
-    ['3-2.html', '3.2 Pods that come back', [
-      ['kubectl get deploy,rs,pods', 'the three layers'],
-      ['kubectl get pods --show-labels', 'see each Pod\'s tags'],
-      ['kubectl get pods -l app=chaigpt', 'only Pods with this tag'],
-      ['kubectl delete pod chaigpt-7d4b9-x2k8p', 'a new one comes back'],
-      ['kubectl scale deployment chaigpt --replicas=8', 'change the count'],
-    ], ['app.yaml', `apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: chaigpt
-spec:
-  replicas: 5
-  selector:            # count Pods with this tag
-    matchLabels:
-      app: chaigpt
-  template:            # the Pod recipe
-    metadata:
-      labels:          # the tag each Pod gets
-        app: chaigpt   # must match the selector
-    spec:
-      containers:
-      - name: app
-        image: chaigpt:v2`]],
-    ['3-3.html', '3.3 Jobs and CronJobs', [
-      ['kubectl get jobs', 'COMPLETIONS 1/1 = done'],
-      ['kubectl logs job/import-chats', 'what the Job printed'],
-      ['kubectl get cronjobs', 'schedule and last run'],
-      ['kubectl create job test-run --from=cronjob/nightly-cleanup', 'run it now, no waiting'],
-    ], ['cronjob.yaml', `apiVersion: batch/v1
-kind: CronJob
-metadata:
-  name: nightly-cleanup
-spec:
-  schedule: "0 2 * * *"      # 2:00 AM, every day
-  jobTemplate:
-    spec:
-      backoffLimit: 4        # tries before giving up
-      template:
-        spec:
-          restartPolicy: OnFailure   # or Never
-          containers:
-          - name: cleanup
-            image: chaigpt-tools:v1
-            command: ["python", "cleanup.py"]`]],
   ];
-  const ORDER = ['1-1.html', '1-2.html', '1-3.html', '1-q.html', '2-1.html', '2-2.html', '2-3.html', '2-4.html', '2-q.html', '3-1.html', '3-2.html', '3-3.html', '3-q.html'];
+  const ORDER = course.pages;
+  for (const [id, module] of Object.entries(course.modules)) {
+    module.lessons.forEach((lesson,i) => {
+      if (!lesson.steps) return;
+      const page = id+'-'+(i+1)+'.html';
+      const name = id+'.'+(i+1)+' '+lesson.title;
+      const commands = lesson.steps.filter(step => step.parts.length).map(step =>
+        [step.code,step.note,step.title,step.parts]);
+      KIT.push([page,name,commands,lesson.files[0],lesson.hook]);
+      for (const file of lesson.files.slice(1)) KIT.push([page,name,[],file]);
+    });
+  }
+  KIT.sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]));
   const page = location.pathname.split('/').pop() || '1-1.html';
   const at = ORDER.indexOf(page), upto = at < 0 ? ORDER.length : at;
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const got = KIT.filter(([p]) => ORDER.indexOf(p) <= upto);
+  const got = KIT.filter(([p]) => ORDER.indexOf(p) <= upto && (p[0] !== '0' || page[0] === '0')).reverse();
   // One cheat sheet, exam style: all commands first, then all YAML files. Course order; the tag says where you learnt it.
   const tag = t => `<i class="ltag">${t.split(' ')[0]}</i>`;
   const seenCmd = new Set(), cmds = [], files = [];
   for (const [, t, cs, y, goal] of got) {
     const steps = [];
     for (const [c, w, title, parts] of cs) {
-      if (seenCmd.has(c)) continue;
+      if (seenCmd.has(c) && !parts) continue;
       seenCmd.add(c);
       if (!parts) {
         cmds.push(`<div class="cmd"><pre>${esc(c)}</pre><span>${tag(t)}${w}</span></div>`);
@@ -212,7 +183,7 @@ spec:
     if (y) files.push(`<details class="yf"><summary>${y[0]} ${tag(t)}</summary><pre class="yml">${esc(y[1])}</pre></details>`);
   }
   const body = got.length ? `<input id="kq" type="search" placeholder="Search: logs, init, delete…" aria-label="Search my kit"><p id="knone" hidden>No match.</p>
-    <div class="ktabs" role="tablist"><button data-k="c" class="on">Commands <i>${seenCmd.size}</i></button><button data-k="y">YAML <i>${files.length}</i></button></div>
+    <div class="ktabs" role="tablist"><button data-k="c" class="on">Commands <i>${cmds.reduce((sum,group)=>sum+(group.match(/class="cmd"/g)||[]).length,0)}</i></button><button data-k="y">YAML <i>${files.length}</i></button></div>
     <section data-k="c">${cmds.join('')}</section><section data-k="y" hidden>${files.join('')}</section>`
     : '<p>Nothing yet. Your first command comes in 1.2.</p>';
 
@@ -343,5 +314,14 @@ spec:
     if (tb) { document.querySelectorAll('#kit .ktabs button').forEach(x => x.classList.toggle('on', x === tb));
       document.querySelectorAll('#kit section').forEach(sec => sec.hidden = sec.dataset.k !== tb.dataset.k); return; }
     const p = e.target.closest('pre'); if (!p) return;
-    navigator.clipboard?.writeText(p.textContent.replace(/\s+#.*$/gm, '')); p.classList.add('copied'); setTimeout(() => p.classList.remove('copied'), 800); };
+    Promise.resolve().then(() => navigator.clipboard.writeText(p.textContent)).then(() => {
+      p.classList.add('copied');
+      setTimeout(() => p.classList.remove('copied'), 900);
+    }).catch(() => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }); };
 })();

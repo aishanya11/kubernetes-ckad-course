@@ -17,20 +17,31 @@
     ['3-3.html', 35000, 'The night shift', 'A CronJob cleans old chats at 2 AM.'],
     ['3-q.html', 50000, 'Module 3 done', 'Checkpoint: Workloads.'],
   ];
-  // Future checkpoints, locked. Only the user count shows, so nothing is spoiled.
-  const LATER = [[4, 100e3], [5, 200e3], [6, 400e3], [7, 600e3], [8, 800e3], [9, 1e6]];
-
-  const page = location.pathname.split('/').pop() || '1-1.html';
+  const checkpoints = [0,1000,10000,50000,100000,200000,400000,600000,800000,1000000];
+  for (const [id, module] of Object.entries(course.modules)) {
+    if (+id < 4) continue;
+    const start = checkpoints[id-1], span = checkpoints[id]-start;
+    module.lessons.forEach((lesson,i) => {
+      RUNGS.push([id+'-'+(i+1)+'.html',start+span*(i+1)/4,lesson.title,lesson.steps[0].note]);
+    });
+    RUNGS.push([id+'-q.html',checkpoints[id],module.title+' · quiz','Complete all three scenarios.']);
+  }
+  const LATER = [];
+  const page = course.page;
   const pos = p => RUNGS.findIndex(r => r[0] === p);
-  const quizDone = p => { try { const a = JSON.parse(localStorage.getItem(p === '1-q.html' ? 'quiz-1-lunch' : p === '2-q.html' ? 'quiz-2-v3' : 'quiz-' + p[0])) || []; return a.length >= 3 && a.every(x => x != null); } catch { return false; } };
+  const quizDone = p => { try { const a = JSON.parse(localStorage.getItem(course.quizKey(p[0]))) || []; return a.length >= 3 && a.every(x => x != null); } catch { return false; } };
   // Furthest lesson you have opened. A quiz rung counts only once all 3 answers are in.
   if (!localStorage.getItem('split-pods')) {
     const previous = Number(localStorage.getItem('jfar'));
     if (previous >= 7) localStorage.setItem('jfar', previous + 1);
     localStorage.setItem('split-pods','1');
   }
-  const far = Math.max(pos(page), +localStorage.getItem('jfar') || 0); localStorage.setItem('jfar', far);
-  const done = (r, i) => r[0].includes('-q') ? quizDone(r[0]) : i <= far;
+  const far = localStorage.getItem('jfar') == null ? 0 : Number(localStorage.getItem('jfar')) + 1;
+  const seen = new Set(JSON.parse(localStorage.getItem('course-visits') || 'null') ||
+    RUNGS.slice(0, far).map(r => r[0]));
+  if (pos(page) >= 0) seen.add(page);
+  localStorage.setItem('course-visits',JSON.stringify([...seen]));
+  const done = r => r[0].includes('-q') ? quizDone(r[0]) : seen.has(r[0]);
   const countUsers = () => RUNGS.reduce((u, r, i) => done(r, i) ? r[1] : u, 0);
   const fmt = n => n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'K' : '' + n;
   const lock = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -39,7 +50,7 @@
   let rows = LATER.slice().reverse().map(([m, u]) => `<div class="rung lock${m === 9 ? ' top' : ''}"><span class="n">${lock}</span><span class="t">${m === 9 ? '1 million users · CKAD ready' : 'Module ' + m}</span><span class="u">${fmt(u)}</span></div>`).join('');
   rows += RUNGS.map((r, i) => [r, i]).reverse().map(([[href, u, t, did], i]) => {
     const cp = href.includes('-q'), cls = ['rung', cp ? 'cp' : '', done(RUNGS[i], i) ? 'ok' : '', href === page ? 'cur' : ''].join(' ');
-    return `<a class="${cls}" href="${href}" title="${did}"><span class="n">${done(RUNGS[i], i) ? '✓' : ''}</span><span class="t">${t}${href === page ? `<small>${did}</small>` : ''}</span><span class="u">${fmt(u)}</span></a>`;
+    return `<a class="${cls}" href="${href}" title="${course.escape(did).replaceAll('"','&quot;')}"><span class="n">${done(RUNGS[i], i) ? '✓' : ''}</span><span class="t">${course.escape(t)}${href === page ? `<small>${course.escape(did)}</small>` : ''}</span><span class="u">${fmt(u)}</span></a>`;
   }).join('');
 
   const css = `
@@ -65,7 +76,7 @@
   document.head.insertAdjacentHTML('beforeend', `<style>${css}</style>`);
   document.body.insertAdjacentHTML('beforeend', `<button id="jtoggle" aria-label="Show or hide ChaiGPT's journey">Journey</button>
     <aside id="journey" aria-label="ChaiGPT's journey"><div class="score"><small>ChaiGPT users</small><b>${users ? fmt(users) : '0'}</b>
-    <div class="bar2"><i style="width:${pct}%"></i></div><small style="margin-top:8px">Finish lessons to grow. Goal: 1 million.</small></div>${rows}</aside>`);
+    <div class="bar2"><i style="width:${pct}%"></i></div><small style="margin-top:8px">Open lessons and finish quizzes to grow. Goal: 1 million.</small></div>${rows}</aside>`);
   function refreshProgress() {
     const total = countUsers();
     const panel = document.getElementById('journey');

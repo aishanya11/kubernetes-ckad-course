@@ -259,35 +259,6 @@
 <nav aria-label="Lessons">
   <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h19v5a9 9 0 0 1-9 9h-1a9 9 0 0 1-9-9Z" fill="var(--soft)"/><path d="M23 14h2a4 4 0 0 1 0 8h-3M4 28h21"/><path stroke="#E8590C" d="M10 9c3-3-3-4 0-7m7 7c3-3-3-4 0-7"/></svg>Learn Kubernetes</div>
   <a href="index.html" style="margin:0 0 6px;font-weight:700">Home</a>
-  <div class="mod">0 · Setup <small>soon</small></div>
-  <details open>
-    <summary>1 · Foundations</summary>
-    <a href="1-1.html">1.1 The problem it solves</a>
-    <a href="1-2.html">1.2 What's inside a cluster</a>
-    <a class="on" href="1-3.html">1.3 Objects and desired state</a>
-    <a href="1-q.html">✓ Quick check</a>
-  </details>
-  <details>
-    <summary>2 · Pods</summary>
-    <a href="2-1.html">2.1 Why Pods?</a>
-    <a href="2-2.html">2.2 Your first Pod</a>
-    <a href="2-3.html">2.3 Download the model first</a>
-    <a href="2-4.html">2.4 Share and inspect logs</a>
-    <a href="2-q.html">✓ Quick check</a>
-  </details>
-  <details>
-    <summary>3 · Workloads</summary>
-    <a href="3-1.html">3.1 Who runs what?</a>
-    <a href="3-2.html">3.2 Pods that come back</a>
-    <a href="3-3.html">3.3 Jobs and CronJobs</a>
-    <a href="3-q.html">✓ Quick check</a>
-  </details>
-  <div class="mod">4 · Rollouts <small>soon</small></div>
-  <div class="mod">5 · Config &amp; security <small>soon</small></div>
-  <div class="mod">6 · Networking <small>soon</small></div>
-  <div class="mod">7 · Storage <small>soon</small></div>
-  <div class="mod">8 · Debugging <small>soon</small></div>
-  <div class="mod">9 · Exam prep <small>soon</small></div>
   <p class="credit">Made with <span style="color:#E03131;font-style:normal">♥</span> by Aishanya</p>
 </nav>
 
@@ -322,7 +293,7 @@
         <div hidden id="data">
           <div class="need" data-t="The line that saved your sleep"><p hidden><code>replicas: 5</code> means “keep five copies.” YAML pairs a key with a value using a colon. The spaces before <code>replicas</code> put it inside <code>spec</code>, the part that describes what you want. This file of instructions is called a <b>manifest</b>.</p></div>
           <div class="need" data-t="Who looks after those five copies?"><p hidden><code>kind: Deployment</code> tells Kubernetes to manage copies of your app and roll out updates. The Deployment manages the <b>ReplicaSet</b> from the overnight recovery. The ReplicaSet keeps the right number of Pods. The name in <code>metadata</code> is <code>chaigpt</code>, even if you rename the file.</p></div>
-          <div class="need" data-t="How did the new Pods get v2?"><p hidden>The <code>template</code> is the recipe for each Pod. Its own <code>spec</code> describes what runs inside. The dash under <code>containers</code> starts a list item. Here it’s one container named <code>chaigpt</code>, using the image <code>chaigpt:v2</code>.</p></div>
+          <div class="need" data-t="How did the new Pods get v2?"><p hidden>The <code>template</code> is the recipe for each Pod. Its own <code>spec</code> describes what runs inside. The dash under <code>containers</code> starts a list item. Here it’s one container named <code>chaigpt</code>, using the image <code>chaigpt:v2</code>. Under that container, <code>resources.requests.memory: 2Gi</code> gives the scheduler the 2 GiB request from 1.2.</p></div>
           <div class="need" data-t="How did the file reach the cluster?"><p hidden>Saving <code>app.yaml</code> only changed your laptop. Last night you ran <code>kubectl apply -f app.yaml</code>. The API server accepted the request and saved the Deployment in etcd. That saved record is a Kubernetes <b>object</b>. “Created” confirms the record exists. The Pods may still be starting.</p></div>
           <div class="need" data-t="What would you have seen at 3 AM?"><p hidden>After machine-2 went offline, the cluster still wanted five Pods. The <code>get</code> command reads the live Deployment by name. Under <b>READY</b>, <b>3/5</b> means three ready out of five wanted. Kubernetes updates <code>status</code> as conditions change.</p></div>
           <div class="need" data-t="8 AM. Same command, different result."><p hidden>Now you see <b>5/5</b>. The ReplicaSet controller requested two replacements, and both became ready. Your file still says <code>replicas: 5</code>. If you changed it to two and applied it, you’d be asking for two Pods in total.</p></div>
@@ -377,7 +348,10 @@ function draw(n) {
     spec:
       containers:
         - name: chaigpt
-          <mark>image: chaigpt:v2</mark>`;
+          <mark>image: chaigpt:v2</mark>
+          resources:
+            requests:
+              memory: 2Gi`;
   $('snippet').innerHTML = n === 3 ? `<span>spec</span>:
   <i># …</i>
 ${recipe}` : fields + (n === 1 ? '\n  <i># …</i>' : '\n  <i># …</i>\n' + recipe);
@@ -435,6 +409,9 @@ show1(Math.min(+localStorage.getItem('step-1.3') || 1, N));
 // Arrow keys work too.
 addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable], aside, nav')) return; const n = +localStorage.getItem('step-1.3') || 1; if (e.key === 'ArrowRight' && n < N) show1(n + 1); if (e.key === 'ArrowLeft' && n > 1) show1(n - 1); });
 </script>
+<script src="assets/course.js"></script>
+<script src="content/module-3.js"></script>
+<script src="assets/navigation.js"></script>
 <script src="journey.js"></script>
 <script src="kit.js"></script>
 </body>

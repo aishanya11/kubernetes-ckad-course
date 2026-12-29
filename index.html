@@ -59,6 +59,11 @@
     .prereq b {display:block}
     #theme {position:absolute}
   }
+#syllabus {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin-bottom:24px;align-items:start}
+#syllabus details {border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+#syllabus summary {font-weight:700;cursor:pointer}
+#syllabus a {display:block;padding:6px 2px;color:var(--accent)}
+.resume {margin:0 10px 10px 0;white-space:normal}
 </style>
 </head>
 <body>
@@ -104,6 +109,8 @@
     <li><span>3</span><div><h3>End with a quiz</h3><p>After the lessons, open Quick check. Answer three questions, read the explanations and select ★ for your score.</p></div></li>
   </ol>
   <p class="tools"><b>My kit</b> collects commands and files. <b>Journey</b> tracks ChaiGPT’s growth. You can read and answer in your browser without installing anything.</p>
+  <h2>Course map</h2>
+  <div id="syllabus"></div>
   <details id="basics">
     <summary>Before we start <small>Optional refresher</small></summary>
     <div class="intro">
@@ -124,5 +131,8 @@
   document.getElementById('review').onclick = () => { basics.open = true; basics.querySelector('summary').focus(); };
   if (location.hash === '#basics') basics.open = true;
 </script>
+<script src="assets/course.js"></script>
+<script src="content/module-3.js"></script>
+<script src="assets/navigation.js"></script>
 </body>
 </html>

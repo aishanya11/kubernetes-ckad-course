@@ -245,35 +245,6 @@
 <nav aria-label="Lessons">
   <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h19v5a9 9 0 0 1-9 9h-1a9 9 0 0 1-9-9Z" fill="var(--soft)"/><path d="M23 14h2a4 4 0 0 1 0 8h-3M4 28h21"/><path stroke="#E8590C" d="M10 9c3-3-3-4 0-7m7 7c3-3-3-4 0-7"/></svg>Learn Kubernetes</div>
   <a href="index.html" style="margin:0 0 6px;font-weight:700">Home</a>
-  <div class="mod">0 · Setup <small>soon</small></div>
-  <details open>
-    <summary>1 · Foundations</summary>
-    <a href="1-1.html">1.1 The problem it solves</a>
-    <a class="on" href="1-2.html">1.2 What's inside a cluster</a>
-    <a href="1-3.html">1.3 Objects and desired state</a>
-    <a href="1-q.html">✓ Quick check</a>
-  </details>
-  <details>
-    <summary>2 · Pods</summary>
-    <a href="2-1.html">2.1 Why Pods?</a>
-    <a href="2-2.html">2.2 Your first Pod</a>
-    <a href="2-3.html">2.3 Download the model first</a>
-    <a href="2-4.html">2.4 Share and inspect logs</a>
-    <a href="2-q.html">✓ Quick check</a>
-  </details>
-  <details>
-    <summary>3 · Workloads</summary>
-    <a href="3-1.html">3.1 Who runs what?</a>
-    <a href="3-2.html">3.2 Pods that come back</a>
-    <a href="3-3.html">3.3 Jobs and CronJobs</a>
-    <a href="3-q.html">✓ Quick check</a>
-  </details>
-  <div class="mod">4 · Rollouts <small>soon</small></div>
-  <div class="mod">5 · Config &amp; security <small>soon</small></div>
-  <div class="mod">6 · Networking <small>soon</small></div>
-  <div class="mod">7 · Storage <small>soon</small></div>
-  <div class="mod">8 · Debugging <small>soon</small></div>
-  <div class="mod">9 · Exam prep <small>soon</small></div>
   <p class="credit">Made with <span style="color:#E03131;font-style:normal">♥</span> by Aishanya</p>
 </nav>
 
@@ -305,7 +276,7 @@
           <div class="need" data-t="Last night, before you closed your laptop"><p hidden>Your file stayed on your laptop. You used <b>kubectl</b>, the Kubernetes command-line tool, to send its instructions to the cluster. The <b>API server</b> checked the request and saved the plan in <b>etcd</b>, the cluster’s database. That’s how the cluster remembered “five” overnight.</p></div>
           <div class="need" data-t="3 AM. Machine-2 goes quiet."><p hidden>The machines running ChaiGPT are <b>worker nodes</b>. Each sends regular check-ins, called heartbeats, to the API server. Machine-2 stops. The <b>node controller</b> watches these check-ins and marks it unreachable. Kubernetes waits in case it reconnects.</p></div>
           <div class="need" data-t="Who asks for two replacements?"><p hidden>Here, each <b>Pod</b> holds one container running ChaiGPT. A <b>ReplicaSet</b> records how many Pods to keep. Its controller compares that target with the actual count. Machine-2 stays offline, so Kubernetes starts removing its Pods. The controller requests two replacements.</p></div>
-          <div class="need" data-t="Where can each Pod fit?"><p hidden>The new Pods show <code>Pending</code> while they wait. Each needs 2 GiB (gibibytes) of memory on a single machine. The <b>scheduler</b> checks how much memory each worker can still offer. It assigns one Pod to machine-1 and one to machine-3. Neither has started yet.</p></div>
+          <div class="need" data-t="Where can each Pod fit?"><p hidden>The new Pods show <code>Pending</code> while they wait. Each Pod requests 2 GiB (gibibytes) of memory on one machine. A request tells Kubernetes how much capacity to plan for. The <b>scheduler</b> checks how much memory each worker can still offer. It assigns one Pod to machine-1 and one to machine-3. Neither has started yet.</p></div>
           <div class="need" data-t="Back to five before breakfast"><p hidden>The <b>kubelet</b> on each chosen worker asks the <b>container runtime</b>, the software that runs containers, to start the new copy. Once the Pods are ready, they can take chats. In this cluster, <b>kube-proxy</b> updates the Service’s traffic rules.</p></div>
           <div class="need" data-t="Five copies, two teams"><div class="c">
             <p>The <b>control plane</b> keeps the plan and decides where Pods go. The <b>worker nodes</b> run them.</p>
@@ -361,6 +332,9 @@ show1(Math.min(+localStorage.getItem('step-1.2') || 1, N));
 // Arrow keys work too.
 addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable], aside, nav')) return; const n = +localStorage.getItem('step-1.2') || 1; if (e.key === 'ArrowRight' && n < N) show1(n + 1); if (e.key === 'ArrowLeft' && n > 1) show1(n - 1); });
 </script>
+<script src="assets/course.js"></script>
+<script src="content/module-3.js"></script>
+<script src="assets/navigation.js"></script>
 <script src="journey.js"></script>
 <script src="kit.js"></script>
 </body>
