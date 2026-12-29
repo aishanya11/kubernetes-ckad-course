@@ -117,6 +117,7 @@
     if (end) quiz ? score() : recap();
     else {
       draw(steps[n-1]);
+      if (!quiz) course.diagram(id+"."+n, $("resource"));
       quiz ? question(steps[n-1],n-1) : explain(steps[n-1]);
     }
     if (move) {

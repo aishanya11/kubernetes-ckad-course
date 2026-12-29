@@ -269,3 +269,10 @@
   @container(max-width:610px){.lab{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:540px){#body .parts dl {display:block} #body .parts dd{margin-bottom:10px}}
   @media(prefers-reduced-motion:reduce){* {transition:none!important}}
+  .resource .choices, .resource .units {display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;background:none;padding:0;margin:12px 0}
+  .resource .choices button {color:var(--accent);background:var(--card);border:1px solid var(--dot);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px;cursor:pointer}
+  .resource .choices button[aria-pressed=true] {background:var(--accent);color:var(--card)}
+  .resource .sample {margin:0;padding:12px 6px}
+  .resource .units span {border:1.5px solid var(--accent);border-radius:7px;background:var(--card);padding:8px 5px;font:700 14px monospace}
+  .resource .units :is([data-unit="v3"],[data-unit="new"]) {background:var(--okSoft);border-color:var(--ok);color:var(--ok)}
+  .resource .units [data-unit=wait] {border-style:dashed}
