@@ -11,7 +11,7 @@ metadata:
   name: chaigpt
 spec:
   replicas: 5
-  selector:              # Module 3 explains
+  selector:              # 3.2 explains
     matchLabels:         # these 6 lines
       app: chaigpt
   template:
@@ -95,7 +95,7 @@ spec:
         image: chaigpt:v2`]],
     ['3-3.html', '3.3 Jobs and CronJobs', [
       ['kubectl get jobs', 'COMPLETIONS 1/1 = done'],
-      ['kubectl logs job/cleanup', 'what the run printed'],
+      ['kubectl logs job/import-chats', 'what the Job printed'],
       ['kubectl get cronjobs', 'schedule and last run'],
       ['kubectl create job test-run --from=cronjob/nightly-cleanup', 'run it now, no waiting'],
     ], ['cronjob.yaml', `apiVersion: batch/v1

@@ -221,9 +221,9 @@
   <h1>Pods that come back</h1>
 
   <div class="tabs hook">
-    <p>In 2.2, a deleted Pod stayed gone. Your Deployment from 1.3 brings Pods back. Here is how, and what those “Module 3 explains” lines mean.</p>
+    <p>3 AM again. This time ChaiGPT runs as a Deployment of 5 Pods, and one of them dies. Let’s see who brings it back.</p>
     <button class="bulb" id="bulb" aria-label="Open CKAD buddy tip"><svg viewBox="0 0 52 48" width="48" height="44" aria-hidden="true"><path d="M20 3a14 14 0 0 0-8 25.5c1.6 1.2 2.5 3 2.5 5V35h11v-1.5c0-2 .9-3.8 2.5-5A14 14 0 0 0 20 3z" fill="#FFD43B" stroke="#C99700" stroke-width="2"/><circle cx="15" cy="16" r="1.8" fill="#5C4300"/><circle cx="25" cy="16" r="1.8" fill="#5C4300"/><path d="M14 21q6 6 12 0" fill="none" stroke="#5C4300" stroke-width="2" stroke-linecap="round"/><rect x="14" y="37" width="12" height="3.5" rx="1.5" fill="#9AA1B5"/><rect x="15.5" y="42" width="9" height="3.5" rx="1.5" fill="#9AA1B5"/><g><rect x="33" y="1" width="18" height="12" rx="6" fill="#fff" stroke="#3B5BDB" stroke-width="1.6"/><path d="M37 12.5 l-2 4 l5 -3.5" fill="#fff" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round"/><circle cx="38" cy="7" r="1.1" fill="#3B5BDB"/><circle cx="42" cy="7" r="1.1" fill="#3B5BDB"/><circle cx="46" cy="7" r="1.1" fill="#3B5BDB"/></g></svg></button>
-    <div class="tip" id="tip" hidden><b>CKAD buddy says…</b><br> <code>kubectl get pods --show-labels</code> shows every Pod's tags. A fast way to check that a selector matches.</div>
+    <div class="tip" id="tip" hidden><b>CKAD buddy says…</b><br> make a Deployment in one line: <code style="white-space:normal">kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5</code>. Then <code>kubectl get pods --show-labels</code> shows the labels it added.</div>
   </div>
 
   <div class="view" id="view">
@@ -243,12 +243,12 @@
           <div id="body"></div>
         </div>
         <div hidden id="data">
-          <div class="goal need" data-t="First, you hand in the Deployment."><b>1</b><span>Hand it in</span><p hidden>It is app.yaml from 1.3: <code>kind: Deployment</code>, <code>replicas: 5</code>. Kubernetes saves it. No Pods yet.</p></div>
-          <div class="goal need" data-t="It makes a counter."><b>2</b><span>A counter</span><p hidden>The Deployment does not make Pods itself. It makes a <b>ReplicaSet</b>. Its only job is to count: are there 5 Pods?</p></div>
-          <div class="goal need" data-t="The counter makes Pods, each with a name tag."><b>3</b><span>Name tags</span><p hidden>It builds 5 Pods from the <code>template</code>, the Pod recipe inside app.yaml. Each Pod gets the tag <code>app: chaigpt</code>. The <code>selector</code> says: count every Pod with this tag.</p></div>
-          <div class="goal need" data-t="A Pod dies. The count drops."><b>4</b><span>One dies</span><p hidden>You delete a Pod, or its machine dies at 3 AM. The ReplicaSet counts 4 of 5, so it makes a new one. That is your 3 AM fix.</p></div>
-          <div class="goal need" data-t="Change the count."><b>5</b><span>Scale</span><p hidden><code>kubectl scale deployment chaigpt --replicas=8</code>. The ReplicaSet sees 5 of 8 and makes 3 more. Or change <code>replicas</code> in app.yaml and apply it again.</p></div>
-          <div class="need" data-t="Now, the big idea"><div class="c"><p>A Deployment makes a ReplicaSet. The ReplicaSet keeps the count, and it finds its Pods by their labels.</p><div class="map"><span>The file you hand in</span><b>Deployment</b><span>The counter</span><b>ReplicaSet</b><span>The Pod recipe inside</span><b>Template</b><span>A name tag on a Pod</span><b>Label</b><span>“Count Pods with this tag”</span><b>Selector</b></div><p style="margin:0">The selector and the template labels must match, or apply fails.</p></div></div>
+          <div class="goal need" data-t="First, you hand in a Deployment."><b>1</b><span>Hand it in</span><p hidden>It is app.yaml from 1.3. It says <code>replicas: 5</code>, and inside it sits a <code>template</code>: the Pod from 2.2, written as a recipe. No Pods exist yet.</p></div>
+          <div class="goal need" data-t="It makes a ReplicaSet."><b>2</b><span>A counter</span><p hidden>The Deployment does not make Pods itself. It makes a <b>ReplicaSet</b>, and that has one job: keep 5 Pods alive. Why the extra layer? It makes updates safe. That is Module 4.</p></div>
+          <div class="goal need" data-t="Each Pod wears a label."><b>3</b><span>Labels</span><p hidden>The ReplicaSet makes 5 Pods from the template, with names like <code>chaigpt-7d4b9-x2k8p</code>. Each one wears the label <code>app=chaigpt</code>. The <code>selector</code> tells the ReplicaSet which Pods to count: the ones wearing that label.</p></div>
+          <div class="goal need" data-t="3 AM: a Pod dies."><b>4</b><span>One dies</span><p hidden>Its machine crashes. The ReplicaSet counts 4 of 5 and makes a new Pod, with a new name. A minute later ChaiGPT is whole again. Nobody woke up.</p></div>
+          <div class="goal need" data-t="Launch day: you need more."><b>5</b><span>Scale</span><p hidden><code>kubectl scale deployment chaigpt --replicas=8</code>. The ReplicaSet sees 5 of 8 and makes 3 more. Go back to 5, and it deletes the extra 3. Same counter, new number.</p></div>
+          <div class="need" data-t="Now, the big idea"><div class="c"><p>A Deployment makes a ReplicaSet. The ReplicaSet keeps the count, and it counts Pods by their labels.</p><div class="map"><span>The file you hand in</span><b>Deployment</b><span>The counter</span><b>ReplicaSet</b><span>The Pod recipe inside</span><b>Template</b><span>A tag on a Pod</span><b>Label</b><span>“Count Pods with this tag”</span><b>Selector</b></div><p style="margin:0">The selector must match the template’s labels. If it does not, <code>kubectl apply</code> rejects the file.</p></div></div>
         </div>
       </section>
 

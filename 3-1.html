@@ -217,7 +217,7 @@
 <main>
   <div class="crumb">3 · Workloads</div>
   <h1>Who runs ChaiGPT's work?</h1>
-  <p class="story">ChaiGPT is more than a chat app now. There is a one-time import, a cleanup every night, and a log collector for every machine. And in 2.2, a deleted Pod stayed gone.</p>
+  <p class="story">Launch week. Four things went wrong, and every time, the fix was you.</p>
 
   <div class="tabs" role="tablist">
     <button id="tabQ" class="on" role="tab">Question</button>
@@ -230,32 +230,32 @@
     <div class="track" id="track">
 
       <section class="panel" id="pQ">
-        <div class="stage"><svg class="dia" viewBox="0 0 600 200" role="img" aria-label="Four kinds of work: the chat app, always up. A one-time import. A cleanup every night at 2 AM. A log collector on every machine.">
-            <rect class="box" x="10" y="10" width="285" height="84" rx="12"/><text x="28" y="44" font-weight="700">ChaiGPT chat app</text><text x="28" y="70" class="m sm">must always be up</text><rect class="box" x="305" y="10" width="285" height="84" rx="12"/><text x="323" y="44" font-weight="700">Import 1M beta chats</text><text x="323" y="70" class="m sm">runs once, then done</text>
-            <rect class="box" x="10" y="106" width="285" height="84" rx="12"/><text x="28" y="140" font-weight="700">Delete old chats</text><text x="28" y="166" class="m sm">every night at 2 AM</text><rect class="box" x="305" y="106" width="285" height="84" rx="12"/><text x="323" y="140" font-weight="700">Log collector</text><text x="323" y="166" class="m sm">one on every machine</text>
+        <div class="stage"><svg class="dia" viewBox="0 0 600 200" role="img" aria-label="Four incidents from launch week.">
+            <rect class="box" x="10" y="10" width="285" height="84" rx="12"/><text x="28" y="44" font-weight="700">3:00 AM: a Pod dies</text><text x="28" y="70" class="m sm">ChaiGPT is down till you wake at 7</text><rect class="box" x="305" y="10" width="285" height="84" rx="12"/><text x="323" y="44" font-weight="700">Import done ✓ … then again</text><text x="323" y="70" class="m sm">now every beta chat is there twice</text>
+            <rect class="box" x="10" y="106" width="285" height="84" rx="12"/><text x="28" y="140" font-weight="700">2:00 AM, 3rd night running</text><text x="28" y="166" class="m sm">you delete old chats by hand</text><rect class="box" x="305" y="106" width="285" height="84" rx="12"/><text x="323" y="140" font-weight="700">machine-4 joins</text><text x="323" y="166" class="m sm">no log collector, so no logs</text>
           </svg></div>
         <div class="goals have">
           <h2>What you have</h2>
-          <div class="goal"><b>1</b><span>The chat app: must be up day and night</span></div>
-          <div class="goal"><b>2</b><span>An import of 1 million beta chats: run it once</span></div>
-          <div class="goal"><b>3</b><span>A cleanup of old chats: every night at 2 AM</span></div>
-          <div class="goal"><b>4</b><span>A log collector: one on each machine</span></div>
+          <div class="goal"><b>1</b><span>A Pod died at 3 AM. Nothing started a new one.</span></div>
+          <div class="goal"><b>2</b><span>You ran the beta-chat import as a Pod. It finished, then started again.</span></div>
+          <div class="goal"><b>3</b><span>Old chats must go every night. You are the alarm clock.</span></div>
+          <div class="goal"><b>4</b><span>You added a machine and forgot its log collector.</span></div>
         </div>
         <div class="goals">
           <h2>Your goal</h2>
-          <div class="goal"><b>1</b><span>Each kind of work runs the right way, by itself</span></div>
-          <div class="goal"><b>2</b><span>Nobody stays awake for 2 AM or 3 AM</span></div>
-          <div class="goal"><b>3</b><span>A new machine gets its collector without you</span></div>
+          <div class="goal"><b>1</b><span>Every problem fixes itself, no you needed</span></div>
+          <div class="goal"><b>2</b><span>Finished work stays finished</span></div>
+          <div class="goal"><b>3</b><span>Machines can come and go, nothing gets missed</span></div>
         </div>
         <div class="card turn say">
           <div>
           <h2>Your turn</h2>
-            <p class="hint">You know bare Pods from Module 2. Think about who looks after each kind of work.</p>
+            <p class="hint">You only have bare Pods. Imagine you could add new features to Kubernetes. What would you add?</p>
             <ol class="qs">
-              <li>A chat app Pod dies at 3 AM. Who starts a new one?</li>
-              <li>How is “run once until done” different from “always on”?</li>
-              <li>How do you run the cleanup every night without being awake?</li>
-              <li>A new machine joins. How does it get its log collector?</li>
+              <li>Why did nobody replace the dead Pod? What should be watching it?</li>
+              <li>Why did the import run again after it finished? What should happen instead?</li>
+              <li>How do you stop being the 2 AM alarm clock?</li>
+              <li>How do you make sure every machine, even a new one, has a collector?</li>
             </ol>
           </div>
           <div>
@@ -276,10 +276,10 @@
           <div id="body"></div>
         </div>
         <div hidden id="data">
-          <div class="goal need" data-t="First, the work that never stops."><b>1</b><span>Always on</span><p hidden>The chat app must always be up. You give Kubernetes a count: keep 5 copies. If one Pod dies at 3 AM, a new one starts. Nobody wakes up.</p></div>
-          <div class="goal need" data-t="Then, work that has an end."><b>2</b><span>Runs once</span><p hidden>The import must run until it finishes, then stop. If it crashes halfway, try again. Once it is done, never start it again.</p></div>
-          <div class="goal need" data-t="Then, work on a timer."><b>3</b><span>Every night</span><p hidden>The cleanup runs every night at 2 AM. Each night, Kubernetes starts a fresh run, like an alarm clock.</p></div>
-          <div class="goal need" data-t="Last, one helper on every machine."><b>4</b><span>Every machine</span><p hidden>The log collector must sit on each machine. When a new machine joins, it gets a collector too, by itself.</p></div>
+          <div class="goal need" data-t="First, the work that never stops."><b>1</b><span>Always on</span><p hidden>A bare Pod has nobody watching it. So you want a watcher with a count: keep 5 chat app Pods. If one dies at 3 AM, the watcher sees 4 and starts a new one. Nobody wakes up.</p></div>
+          <div class="goal need" data-t="Then, work that has an end."><b>2</b><span>Runs once</span><p hidden>A Pod restarts its container whenever it stops, even after a clean finish. Good for a chat app, bad for an import. You want a watcher that knows “done”: retry on a crash, stop for good on success.</p></div>
+          <div class="goal need" data-t="Then, work on a timer."><b>3</b><span>Every night</span><p hidden>Let Kubernetes be the alarm clock. Every night at 2 AM it starts a fresh run of the cleanup, and that run ends when the work is done.</p></div>
+          <div class="goal need" data-t="Last, one helper on every machine."><b>4</b><span>Every machine</span><p hidden>Do not count Pods, count machines: one collector on each. When machine-4 joins, it gets one by itself. When a machine leaves, its collector goes too.</p></div>
           <div class="need" data-t="Now, the big idea"><div class="c"><p>A bare Pod has nobody watching it. So you hand in an object that watches and makes Pods for you. Pick it by how the work runs.</p><div class="map"><span>Always on</span><b>Deployment</b><span>Once, until done</span><b>Job</b><span>On a schedule</span><b>CronJob</b><span>One on every machine</span><b>DaemonSet</b></div><p style="margin:0">Next: how a Deployment keeps its count (3.2), then Jobs and CronJobs (3.3).</p></div></div>
         </div>
       </section>

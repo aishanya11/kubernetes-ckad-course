@@ -237,10 +237,16 @@
         <div class="stage">
           <svg class="dia ad" id="dA" viewBox="0 0 600 200" role="img" aria-label="Picture for this question.">
             <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8A9099"/></marker></defs>
-            <g id="q1"><text x="300" y="30" text-anchor="middle" class="m sm">delete chats older than 30 days</text><g class="cp"><rect x="200" y="50" width="200" height="44" rx="8"/><text x="300" y="77" text-anchor="middle" class="sm">cleanup.py</text></g>
-              <text x="300" y="130" text-anchor="middle" class="sm" font-weight="700">every night, 2:00 AM, nobody awake</text><text x="300" y="170" text-anchor="middle" class="m sm">Which object? 🤔</text></g>
-            <g id="q2"><rect class="box" x="180" y="14" width="240" height="40" rx="10"/><text x="300" y="39" text-anchor="middle" class="sm" font-weight="700">ReplicaSet · wants 5</text><g class="cp v2"><rect x="60" y="80" width="80" height="32" rx="8"/><text x="100" y="101" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="160" y="80" width="80" height="32" rx="8"/><text x="200" y="101" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="260" y="80" width="80" height="32" rx="8"/><text x="300" y="101" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="360" y="80" width="80" height="32" rx="8"/><text x="400" y="101" text-anchor="middle" class="sm">Pod</text></g><g class="cp dead"><rect x="460" y="80" width="80" height="32" rx="8"/><text x="500" y="101" text-anchor="middle" class="sm">✕</text></g>
-              <text x="300" y="168" text-anchor="middle" class="m sm">You deleted one Pod. Then what? 🤔</text></g>
+            <g id="q1"><text x="300" y="26" text-anchor="middle" class="m sm">a security scanner must run on each machine</text>
+              <rect class="box" x="40" y="44" width="120" height="64" rx="10"/><text x="100" y="82" text-anchor="middle" class="sm">machine-1</text>
+              <rect class="box" x="175" y="44" width="120" height="64" rx="10"/><text x="235" y="82" text-anchor="middle" class="sm">machine-2</text>
+              <rect class="box" x="310" y="44" width="120" height="64" rx="10"/><text x="370" y="82" text-anchor="middle" class="sm">machine-3</text>
+              <rect class="podb" x="445" y="44" width="120" height="64" rx="10"/><text x="505" y="82" text-anchor="middle" class="sm">machine-4 (new)</text>
+              <text x="300" y="150" text-anchor="middle" class="sm" font-weight="700">and on every machine added later</text><text x="300" y="182" text-anchor="middle" class="m sm">Which object? 🤔</text></g>
+            <g id="q2"><rect class="box" x="150" y="12" width="300" height="40" rx="10"/><text x="300" y="37" text-anchor="middle" class="sm" font-weight="700">ReplicaSet · selector app=chaigpt · wants 5</text>
+              <g class="cp v2"><rect x="20" y="76" width="84" height="32" rx="8"/><text x="62" y="97" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="114" y="76" width="84" height="32" rx="8"/><text x="156" y="97" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="208" y="76" width="84" height="32" rx="8"/><text x="250" y="97" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="302" y="76" width="84" height="32" rx="8"/><text x="344" y="97" text-anchor="middle" class="sm">Pod</text></g><g class="cp v2"><rect x="396" y="76" width="84" height="32" rx="8"/><text x="438" y="97" text-anchor="middle" class="sm">Pod</text></g>
+              <g class="cp"><rect x="496" y="76" width="90" height="32" rx="8"/><text x="541" y="97" text-anchor="middle" class="sm">yours</text></g>
+              <text x="300" y="134" text-anchor="middle" class="m sm">every Pod here wears app=chaigpt</text><text x="300" y="176" text-anchor="middle" class="m sm">Then what? 🤔</text></g>
             <g id="q3"><g class="term"><rect x="150" y="40" width="300" height="60" rx="10"/><text x="300" y="76" text-anchor="middle" class="c">schedule: "30 1 * * *"</text></g>
               <text x="300" y="150" text-anchor="middle" class="m sm">When does it run? 🤔</text></g>
           </svg>
@@ -282,10 +288,10 @@ const later = (ms, f) => (calm ? f() : timers.push(setTimeout(f, ms)));
 const off = (id, on) => $(id).classList.toggle('off', on);
 // Module 3 quick check: 3 questions, then a score. Answers are saved in this browser.
 const Q = [
-  { q: 'Delete old chats every night at 2 AM. Which object do you use?', o: ['Deployment', 'Job', 'CronJob', 'DaemonSet'], a: 2,
-    why: 'A CronJob makes a new Job on a schedule. A Job alone runs only once.' },
-  { q: 'Your Deployment runs 5 Pods. You delete one. What happens?', o: ['4 Pods stay', 'The ReplicaSet makes a new one', 'The Deployment is deleted', 'All 5 restart'], a: 1,
-    why: 'The ReplicaSet counts 4 of 5 and makes one more Pod from the template.' },
+  { q: 'A security scanner must run on every machine, including machines added later. Which object do you use?', o: ['Deployment with replicas: 4', 'DaemonSet', 'CronJob', 'Job'], a: 1,
+    why: 'A DaemonSet puts one Pod on each machine, and adds one when a machine joins. A Deployment counts Pods, not machines: 4 replicas could land 2 on one machine and 0 on another.' },
+  { q: 'Your Deployment keeps 5 Pods labelled app=chaigpt. You start one more Pod by hand, with the same label. What happens?', o: ['Now there are 6 Pods', 'The ReplicaSet deletes one Pod', 'kubectl refuses to create it', 'The Deployment changes to 6 replicas'], a: 1,
+    why: 'The ReplicaSet counts Pods by label, not by who made them. It sees 6 of 5 and deletes one. Labels are the only link.' },
   { q: 'What does the schedule "30 1 * * *" mean?', o: ['Every 30 minutes', '1:30 AM, every day', '1 AM on the 30th', 'Every day at 30:01'], a: 1,
     why: 'Five fields: minute 30, hour 1, then * for every day, month and weekday. So 1:30 AM, every day.' }
 ];

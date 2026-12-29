@@ -221,7 +221,7 @@
   <h1>Jobs and CronJobs</h1>
 
   <div class="tabs hook">
-    <p>Back to the cleanup from 3.1: delete chats older than 30 days, every night at 2 AM, without you.</p>
+    <p>Two bugs left from 3.1: the import that ran twice, and you as the 2 AM alarm clock. Let’s fix both.</p>
     <button class="bulb" id="bulb" aria-label="Open CKAD buddy tip"><svg viewBox="0 0 52 48" width="48" height="44" aria-hidden="true"><path d="M20 3a14 14 0 0 0-8 25.5c1.6 1.2 2.5 3 2.5 5V35h11v-1.5c0-2 .9-3.8 2.5-5A14 14 0 0 0 20 3z" fill="#FFD43B" stroke="#C99700" stroke-width="2"/><circle cx="15" cy="16" r="1.8" fill="#5C4300"/><circle cx="25" cy="16" r="1.8" fill="#5C4300"/><path d="M14 21q6 6 12 0" fill="none" stroke="#5C4300" stroke-width="2" stroke-linecap="round"/><rect x="14" y="37" width="12" height="3.5" rx="1.5" fill="#9AA1B5"/><rect x="15.5" y="42" width="9" height="3.5" rx="1.5" fill="#9AA1B5"/><g><rect x="33" y="1" width="18" height="12" rx="6" fill="#fff" stroke="#3B5BDB" stroke-width="1.6"/><path d="M37 12.5 l-2 4 l5 -3.5" fill="#fff" stroke="#3B5BDB" stroke-width="1.6" stroke-linejoin="round"/><circle cx="38" cy="7" r="1.1" fill="#3B5BDB"/><circle cx="42" cy="7" r="1.1" fill="#3B5BDB"/><circle cx="46" cy="7" r="1.1" fill="#3B5BDB"/></g></svg></button>
     <div class="tip" id="tip" hidden><b>CKAD buddy says…</b><br> do not wait till 2 AM to test. Run it now: <code style="white-space:normal">kubectl create job test-run --from=cronjob/nightly-cleanup</code></div>
   </div>
@@ -233,9 +233,10 @@
         <div class="stage">
           <svg class="dia ad" id="dA" viewBox="0 0 600 250" role="img" aria-label="Diagram of the step you picked.">
             <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#8A9099"/></marker></defs><g id="cj"><rect class="app" x="10" y="26" width="180" height="48" rx="10"/><text x="100" y="47" text-anchor="middle" class="sm a">nightly-cleanup</text><text x="100" y="65" text-anchor="middle" class="sm" style="fill:#fff">every night</text><path class="ln" d="M192 50 L226 50" marker-end="url(#ar)"/></g>
-            <g id="job"><rect class="box" x="230" y="30" width="130" height="40" rx="8"/><text id="jt" x="295" y="55" text-anchor="middle" class="sm" font-weight="700">Job: cleanup</text><path class="ln" d="M362 50 L396 50" marker-end="url(#ar)"/></g>
+            <g id="job"><rect class="box" x="230" y="30" width="130" height="40" rx="8"/><text id="jt" x="295" y="55" text-anchor="middle" class="sm" font-weight="700">Job: import</text><path class="ln" d="M362 50 L396 50" marker-end="url(#ar)"/></g>
             <g id="p1" class="cp v2"><rect x="400" y="30" width="190" height="40" rx="8"/><text x="495" y="55" text-anchor="middle" class="sm"></text></g>
             <g id="p2" class="cp v2"><rect x="400" y="82" width="190" height="40" rx="8"/><text x="495" y="107" text-anchor="middle" class="sm">Pod · try 2 ✓ Completed</text></g>
+            <text id="rp" x="495" y="104" text-anchor="middle" class="m sm">no restart after ✓</text>
             <g id="jobs2"><rect class="box" x="230" y="82" width="130" height="34" rx="8"/><text x="295" y="104" text-anchor="middle" class="sm">Job: Tue</text><rect class="box" x="230" y="124" width="130" height="34" rx="8"/><text x="295" y="146" text-anchor="middle" class="sm">Job: Wed</text></g>
             <g id="sch"><rect class="box" x="10" y="176" width="580" height="68" rx="10"/><text x="60" y="212" text-anchor="middle" style="font:700 24px ui-monospace,Menlo,monospace;fill:var(--accent)">0</text><text x="60" y="234" text-anchor="middle" class="m" style="font-size:12.5px">minute</text><text x="140" y="212" text-anchor="middle" style="font:700 24px ui-monospace,Menlo,monospace;fill:var(--accent)">2</text><text x="140" y="234" text-anchor="middle" class="m" style="font-size:12.5px">hour</text><text x="220" y="212" text-anchor="middle" style="font:700 24px ui-monospace,Menlo,monospace;fill:var(--accent)">*</text><text x="220" y="234" text-anchor="middle" class="m" style="font-size:12.5px">day</text><text x="300" y="212" text-anchor="middle" style="font:700 24px ui-monospace,Menlo,monospace;fill:var(--accent)">*</text><text x="300" y="234" text-anchor="middle" class="m" style="font-size:12.5px">month</text><text x="380" y="212" text-anchor="middle" style="font:700 24px ui-monospace,Menlo,monospace;fill:var(--accent)">*</text><text x="380" y="234" text-anchor="middle" class="m" style="font-size:12.5px">weekday</text><text x="430" y="216" class="sm" font-weight="700">= 2:00 AM, every day</text></g>
           </svg>
@@ -245,11 +246,12 @@
           <div id="body"></div>
         </div>
         <div hidden id="data">
-          <div class="goal need" data-t="First, a run that ends."><b>1</b><span>Run once</span><p hidden>The cleanup is a <b>Job</b>. It runs a Pod until the work is done. Then the Pod shows Completed and stays that way. Nothing restarts it.</p></div>
-          <div class="goal need" data-t="If it fails, try again."><b>2</b><span>Retry</span><p hidden>The database was busy and the Pod crashed. The Job starts a new Pod. <code>backoffLimit</code> sets how many tries (6 by default). Job Pods use <code>restartPolicy: Never</code> or <code>OnFailure</code>.</p></div>
-          <div class="goal need" data-t="Now, every night."><b>3</b><span>Every night</span><p hidden>A <b>CronJob</b> makes a fresh Job on a schedule. Monday's Job, Tuesday's Job, Wednesday's: each one a new run.</p></div>
-          <div class="goal need" data-t="Read the schedule."><b>4</b><span>The schedule</span><p hidden><code>"0 2 * * *"</code> has five fields: minute, hour, day, month, weekday. <code>*</code> means every. So: minute 0, hour 2, every day. Keep the quotes in YAML.</p></div>
-          <div class="need" data-t="Now, the big idea"><div class="c"><p>A Job runs work until it is done. A CronJob makes a new Job on a schedule.</p><div class="map"><span>Runs until done</span><b>Job</b><span>A new Job on a timer</span><b>CronJob</b><span>When it runs</span><b>schedule <code>"0 2 * * *"</code></b></div><p style="margin:0">A Job that keeps failing stops after <code>backoffLimit</code> tries.</p></div></div>
+          <div class="goal need" data-t="First, run the import as a Job."><b>1</b><span>A Job</span><p hidden>A <b>Job</b> runs a Pod until the work is done. Then the Pod shows <code>Completed</code> and stays that way. <code>kubectl get jobs</code> shows <code>COMPLETIONS 1/1</code>. The import runs once.</p></div>
+          <div class="goal need" data-t="Why it ran twice before."><b>2</b><span>The bug</span><p hidden>A bare Pod has <code>restartPolicy: Always</code>: its container restarts whenever it stops, even after a clean finish. Good for a chat app, bad for an import. A Job’s Pod must use <code>Never</code> or <code>OnFailure</code>.</p></div>
+          <div class="goal need" data-t="If it crashes, try again."><b>3</b><span>Retry</span><p hidden>The database was busy and the import crashed halfway. The Job starts a new Pod. <code>backoffLimit</code> sets how many tries before it gives up (6 by default).</p></div>
+          <div class="goal need" data-t="Now, the 2 AM cleanup."><b>4</b><span>Every night</span><p hidden>A <b>CronJob</b> makes a fresh Job on a schedule. Monday’s Job, Tuesday’s Job, Wednesday’s: each one runs the cleanup once, then stops. You sleep.</p></div>
+          <div class="goal need" data-t="Read the schedule."><b>5</b><span>The schedule</span><p hidden><code>"0 2 * * *"</code> has five fields: minute, hour, day, month, weekday. <code>*</code> means every. So: minute 0, hour 2, every day. Keep the quotes in YAML.</p></div>
+          <div class="need" data-t="Now, the big idea"><div class="c"><p>A Job runs work until it is done. A CronJob makes a new Job on a schedule.</p><div class="map"><span>Runs until done</span><b>Job</b><span>No restart after a clean finish</span><b><code>restartPolicy: Never</code> / <code>OnFailure</code></b><span>A new Job on a timer</span><b>CronJob</b><span>When it runs</span><b>schedule <code>"0 2 * * *"</code></b></div><p style="margin:0">To test a CronJob without waiting for 2 AM: <code>kubectl create job test-run --from=cronjob/nightly-cleanup</code>.</p></div></div>
         </div>
       </section>
 
@@ -281,17 +283,18 @@ $('prev').disabled = false; $('prev').onclick = () => (location.href = '3-2.html
 $('next').textContent = 'Next: Quick check →'; $('next').disabled = false; $('next').onclick = () => (location.href = '3-q.html');
 function go(n) {
   timers.forEach(clearTimeout); timers = [];
-  off('cj', n < 3); off('jobs2', n < 3); off('p2', n !== 2); off('sch', n < 4);
-  $('jt').textContent = n >= 3 ? 'Job: Mon' : 'Job: cleanup';
+  const star = n === 6;   // wrap-up: everything at once
+  off('cj', n < 4); off('jobs2', n < 4); off('p2', n !== 3); off('sch', n < 5); off('rp', n !== 2 && !star);
+  $('jt').textContent = n >= 4 ? 'Job: Mon' : 'Job: import';
   const p = $('p1'), t = p.querySelector('text'); p.classList.remove('dead'); p.classList.add('v2'); t.textContent = 'Pod ✓ Completed';
-  if (n === 2) { p.classList.replace('v2', 'dead'); t.textContent = 'Pod · try 1 ✕ Error'; }
+  if (n === 3) { p.classList.replace('v2', 'dead'); t.textContent = 'Pod · try 1 ✕ Error'; }
   // The Pod runs, then completes: shown once, ever.
   if (n === 1 && !calm && !seen.has('job')) { seen.add('job'); p.classList.remove('v2'); t.textContent = 'Pod: Running…';
     later(1100, () => { p.classList.add('v2'); t.textContent = 'Pod ✓ Completed'; }); }
 }
 // One step at a time, like slides. The last slide is the big idea.
 const all = [...document.querySelectorAll('#data .need')], N = all.length;
-const TAGS = [[100, 13, 'CronJob', 'cj'], [295, 15, 'Job'], [510, 176, 'Schedule', 'sch']];
+const TAGS = [[100, 13, 'CronJob', 'cj'], [295, 15, 'Job'], [495, 130, 'restartPolicy', 'rp'], [510, 176, 'Schedule', 'sch']];
 // Wrap-up only: orange stickers name each new term right on the diagram.
 { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'tags'; g.classList.add('off');
   g.innerHTML = TAGS.map(([x, y, t, f]) => { const w = [...t].length * 7.3 + 18; return `<g class="tag"${f ? ` data-for="${f}"` : ''}><rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11"/><text x="${x}" y="${y + 4.5}" text-anchor="middle">${t}</text></g>`; }).join('');
@@ -299,7 +302,7 @@ const TAGS = [[100, 13, 'CronJob', 'cj'], [295, 15, 'Job'], [510, 176, 'Schedule
 all.forEach((_, i) => { const d = document.createElement('button'); d.textContent = i < N - 1 ? i + 1 : '★'; d.setAttribute('aria-label', i < N - 1 ? 'Step ' + (i + 1) : 'Wrap-up'); d.onclick = () => show1(i + 1); $('dots').append(d); });
 function show1(n) {
   localStorage.setItem('step-3.3', n);
-  go(n < N ? n : 4);
+  go(n < N ? n : 6);
   $('tags').classList.toggle('off', n < N);
   const st = all[n - 1];
   $('cnt').textContent = n < N ? 'Step ' + n + ' of ' + (N - 1) : 'Wrap-up';
