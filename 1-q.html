@@ -408,6 +408,7 @@ show1(finished ? N : Math.min(+localStorage.getItem('step-1q-lunch') || 1, N));
 addEventListener('keydown', e => { if (finished || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable], aside, nav')) return; const n = +localStorage.getItem('step-1q-lunch') || 1; if (e.key === 'ArrowRight' && n < N && !$('dots').children[n].disabled) navigateQuiz(n + 1); if (e.key === 'ArrowLeft' && n > 1) navigateQuiz(n - 1); });
 </script>
 <script src="assets/course.js"></script>
+<script src="content/module-0.js"></script>
 <script src="content/module-3.js"></script>
 <script src="assets/navigation.js"></script>
 <script src="journey.js"></script>

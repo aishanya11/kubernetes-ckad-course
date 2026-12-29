@@ -23,6 +23,7 @@
   $('bulb').onclick = () => tip($('tip').hidden);
   document.addEventListener('click', e => { if (!e.target.closest('#tip,#bulb')) tip(false); });
   const index = pages.indexOf(page);
+  if (number === '0' && part === '1') $('prev').textContent = '← Home';
   const next = pages[index+1] || 'index.html';
   $('prev').onclick = () => location.href = pages[index-1] || 'index.html';
   $('next').textContent = next === 'index.html' ? 'Course home →' : 'Next: '+ (quiz ? 'Module '+next[0] : next.includes('-q') ? 'Quick check' : next.slice(0,3).replace('-','.')) +' →';
@@ -60,6 +61,9 @@
   }
   function explain(step) {
     $('body').innerHTML = '<b>'+escape(step.title)+'</b><p>'+inline(step.body)+'</p>';
+    if (number === '0' && part === '1' && step === steps[0]) {
+      $('body').innerHTML += '<p><a href="https://docs.docker.com/get-started/get-docker/" target="_blank" rel="noopener">Install Docker</a> · <a href="https://minikube.sigs.k8s.io/docs/start/" target="_blank" rel="noopener">Install Minikube</a> · <a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener">Install kubectl</a></p>';
+    }
     if (step.parts.length) {
       $('body').innerHTML += '<details class="parts"><summary>Understand this command</summary><dl>'+
         step.parts.map(([flag,meaning])=>'<dt><code>'+escape(flag)+'</code></dt><dd>'+inline(meaning)+'</dd>').join('')+'</dl></details>';

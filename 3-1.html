@@ -410,6 +410,7 @@ show1(saved >= 1 && saved <= N ? saved : 1);
 addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, select, [contenteditable], aside, nav')) return; const n = +localStorage.getItem('step-3.1') || 1; if (e.key === 'ArrowRight' && n < N) show1(n + 1); if (e.key === 'ArrowLeft' && n > 1) show1(n - 1); });
 </script>
 <script src="assets/course.js"></script>
+<script src="content/module-0.js"></script>
 <script src="content/module-3.js"></script>
 <script src="assets/navigation.js"></script>
 <script src="journey.js"></script>

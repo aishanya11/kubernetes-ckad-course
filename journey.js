@@ -22,11 +22,12 @@
     if (+id < 4) continue;
     const start = checkpoints[id-1], span = checkpoints[id]-start;
     module.lessons.forEach((lesson,i) => {
-      RUNGS.push([id+'-'+(i+1)+'.html',start+span*(i+1)/4,lesson.title,lesson.steps[0].note]);
+      RUNGS.push([id+'-'+(i+1)+'.html',start+span*(i+1)/(module.lessons.length+1),lesson.title,lesson.steps[0].note]);
     });
     RUNGS.push([id+'-q.html',checkpoints[id],module.title+' · quiz','Complete all three scenarios.']);
   }
   const LATER = [];
+  RUNGS.unshift(['0-1.html',0,'Local cluster','Optional setup.'],['0-2.html',0,'Smoke test','Optional local check.']);
   const page = course.page;
   const pos = p => RUNGS.findIndex(r => r[0] === p);
   const quizDone = p => { try { const a = JSON.parse(localStorage.getItem(course.quizKey(p[0]))) || []; return a.length >= 3 && a.every(x => x != null); } catch { return false; } };
@@ -38,7 +39,7 @@
   }
   const far = localStorage.getItem('jfar') == null ? 0 : Number(localStorage.getItem('jfar')) + 1;
   const seen = new Set(JSON.parse(localStorage.getItem('course-visits') || 'null') ||
-    RUNGS.slice(0, far).map(r => r[0]));
+    RUNGS.slice(2, far+2).map(r => r[0]));
   if (pos(page) >= 0) seen.add(page);
   localStorage.setItem('course-visits',JSON.stringify([...seen]));
   const done = r => r[0].includes('-q') ? quizDone(r[0]) : seen.has(r[0]);
