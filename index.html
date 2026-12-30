@@ -57,8 +57,8 @@
     .prereq b {display:block}
     #theme {position:absolute}
   }
-  body>header {padding-inline:46px}
-  body>header .brand {justify-content:center}
+  /* Keep the brand aligned with the course, clearing the fixed menu on narrow screens. */
+  body.closed>header {padding-inline-start:max(0px, 62px - max(4.5vw, 50vw - 472px))}
   #theme {position:fixed}
   .about p {max-width:72ch;margin:0 0 12px}
   nav {max-width:calc(100vw - 48px);line-height:1.6}
