@@ -7,8 +7,11 @@
       label.textContent = course.isLab(page) ? ' · Hands-on lab' : ' · Walkthrough';
     }
     const lab = document.createElement('a');
-    lab.href = 'labs.html#m' + page.split('-')[0];
-    lab.textContent = 'Run the lab';
+    const route = page.replace('.html', '');
+    const moduleId = route.split('-')[0];
+    const anchor = moduleId === '0' || route.endsWith('-q') ? 'm' + moduleId : 'l' + route;
+    lab.href = 'labs.html#' + anchor;
+    lab.textContent = 'ChaiGPT project';
     lab.style.color = 'inherit';
     label.append(' · ', lab);
     document.querySelector('.crumb').append(label);

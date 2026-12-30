@@ -16,188 +16,213 @@ h1,h2{line-height:1.18;margin:16px 0}
 div{border-radius:10px;background:#101526;color:#e8eeff;padding:12px}
 div button{float:right;margin:0 0 6px 8px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 monospace;margin:4px}div:after{content:'';display:block;clear:both}
+
+h3{margin:28px 0 10px;font-size:1rem;line-height:1.7;scroll-margin:16px}
+h3 a{white-space:nowrap;scroll-margin-top:70px}
+h3:has(a:target)::after{display:block;content:"Continue in order from Setup. Keep the same cluster throughout.";font-weight:400;font-size:15px}
+h3:has(a:target){border-left:3px solid var(--accent);padding-left:10px}
+aside{margin:20px 0 0;padding:14px 18px;background:var(--soft);border-radius:12px}
+section:target{border-color:var(--accent)}
+h3:target{background:var(--soft);border-radius:6px}
 </style>
 </head>
 <body>
 <button id="theme">◐ Theme</button><a href="index.html">← Course index</a>
 <main>
-<h1>Run ChaiGPT locally</h1>
+<h1>One ChaiGPT, nine modules</h1>
 <p>Chat with a small offline bot that matches questions to answers about Kubernetes and chai. No API key needed. The story’s production traffic, large model and incident timings are illustrative.</p>
-<p>Start with Setup once. Then pick any module. Run each line in order and stop if a command fails.</p>
+<p>One app, nine modules. Start with Setup, then follow the numbers in order. Keep the cluster and the chat namespace between lessons. To resume, restart the profile and return to your last checkpoint. Skip any setup you’ve already completed. Read the linked lessons, then run each line separately from the course folder. If a check fails, stop there.</p>
 <nav aria-label="Jump to module"><a href="#m0">Setup</a><a href="#m1">1</a><a href="#m2">2</a><a href="#m3">3</a><a href="#m4">4</a><a href="#m5">5</a><a href="#m6">6</a><a href="#m7">7</a><a href="#m8">8</a><a href="#m9">9</a></nav>
-<section id="m0"><a href="0-1.html">← Setup</a><h2>Build ChaiGPT once</h2>
+<section id="m0"><a href="0-1.html">← Setup</a><h2>Setup · Build ChaiGPT once</h2>
 <p>Start Docker Desktop. You’ll need Git, Bash, kubectl and Minikube. On Windows use a WSL terminal with Docker integration. Download the source and enter its folder. Run the remaining commands from here.</p>
 <div><button>Copy</button><pre><code>git clone https://github.com/aishanya11/kubernetes-ckad-course.git
 cd kubernetes-ckad-course</code></pre></div>
-<p>Create a dedicated cluster. This selects chaigpt-lab in kubectl. Use a fresh profile with that name. The build script tags eight local images including chaigpt:v2 and loads them into Minikube. It can replace existing course tags. Nothing gets pushed.</p>
+<p>Create a dedicated cluster. This selects chaigpt-lab in kubectl. If Setup 0.1 already created this profile, reuse it. Running start again resumes it. Never reuse an unrelated cluster. The build script tags eight local images including chaigpt:v2 and loads them into Minikube. It can replace existing course tags. Nothing gets pushed.</p>
 <div><button>Copy</button><pre><code>minikube start -p chaigpt-lab --driver=docker
 bash labs/build.sh</code></pre></div>
 <p>Try v2 before Kubernetes. Open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and ask “How do I make chai?” Press Ctrl+C before continuing. Docker removes this container when it stops.</p>
 <div><button>Copy</button><pre><code>docker run --rm -p 127.0.0.1:8080:8080 chaigpt:v2</code></pre></div>
-<p>Each module below starts fresh. --context picks this cluster, -n picks a namespace inside it and apply -f sends a YAML file to Kubernetes. Open each file in labs/ before applying it. If you see ImagePullBackOff, check the profile and rerun the build before recreating the affected Pod.</p>
+<p>Use these commands for the continuing project. Lesson snippets and My Kit also include isolated examples with different names or resource sizes. Here --context chooses your cluster, -n chat chooses the shared workspace and apply -f sends a file to Kubernetes. Open each YAML file in labs/ before applying it.</p>
+<aside><strong>Checkpoint</strong> · Local images built. Keep this profile for the whole project.<br><a href="1-1.html">Continue to 1.1 →</a></aside>
 </section>
-<section id="m1"><a href="1-1.html">← Module 1</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Keep five copies online</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai1</code></pre></div>
-<p>Submit the Deployment from 1.3 with a 64 MiB memory request per Pod instead of the story’s 2 GiB. Wait for the rollout, then count five Ready Pods.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai1 apply -f labs/app.yaml
-kubectl --context chaigpt-lab -n chai1 rollout status deployment/chaigpt --timeout=180s
-kubectl --context chaigpt-lab -n chai1 get pods</code></pre></div>
-<p>Ask “What is a Pod?” and check the version beside your chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai1 port-forward deployment/chaigpt 8080:8080</code></pre></div>
-<p>Reduce the desired count to two. Run get pods again after the three terminating copies disappear.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai1 scale deployment/chaigpt --replicas=2
-kubectl --context chaigpt-lab -n chai1 get pods</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai1 --wait=false</code></pre></div>
-</section>
-<section id="m2"><a href="2-1.html">← Module 2</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Follow a message through a Pod</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai2</code></pre></div>
-<p>Start v2. exec runs ls inside the container. Find weights.bin, the file ChaiGPT uses to match questions to answers.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai2 apply -f labs/pod.yaml
-kubectl --context chaigpt-lab -n chai2 wait --for=condition=Ready pod/chaigpt --timeout=120s
-kubectl --context chaigpt-lab -n chai2 exec chaigpt -- ls /model</code></pre></div>
-<p>Deletion can take 30 seconds. Replace the standalone Pod so you can change its containers. In v3 the init container copies the bundled model into a shared folder and verifies it before the app starts.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai2 delete pod chaigpt
-kubectl --context chaigpt-lab -n chai2 apply -f labs/model.yaml
-kubectl --context chaigpt-lab -n chai2 wait --for=condition=Ready pod/chaigpt --timeout=120s
-kubectl --context chaigpt-lab -n chai2 logs chaigpt -c get-model</code></pre></div>
-<p>Now add a second running container that watches the shared log. Look for 2/2 Ready.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai2 delete pod chaigpt
-kubectl --context chaigpt-lab -n chai2 apply -f labs/v3.yaml
-kubectl --context chaigpt-lab -n chai2 wait --for=condition=Ready pod/chaigpt --timeout=120s
-kubectl --context chaigpt-lab -n chai2 get pods</code></pre></div>
-<p>Ask “What is a Pod?” and check the version beside your chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai2 port-forward pod/chaigpt 8080:8080</code></pre></div>
-<p>Read the sidecar output with -c. Look for reply=ok. The log records the event without the message text.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai2 logs chaigpt -c log-shipper</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai2 --wait=false</code></pre></div>
-</section>
-<section id="m3"><a href="3-1.html">← Module 3</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Import sample chats</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai3</code></pre></div>
-<p>Start a collector on each eligible node, a one-off import and a scheduled cleanup. On a single node expect one collector. The jobs use disposable sample data.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai3 apply -f labs/collector.yaml -f labs/import.yaml -f labs/cronjob.yaml
-kubectl --context chaigpt-lab -n chai3 rollout status daemonset/node-collector
-kubectl --context chaigpt-lab -n chai3 wait --for=condition=complete job/import-chats --timeout=120s
-kubectl --context chaigpt-lab -n chai3 logs job/import-chats
-kubectl --context chaigpt-lab -n chai3 get cronjobs</code></pre></div>
-<p>Test the scheduled task immediately by creating a Job from its template.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai3 create job cleanup-now --from=cronjob/nightly-cleanup
-kubectl --context chaigpt-lab -n chai3 wait --for=condition=complete job/cleanup-now --timeout=120s
-kubectl --context chaigpt-lab -n chai3 logs job/cleanup-now</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai3 --wait=false</code></pre></div>
-</section>
-<section id="m4"><a href="4-1.html">← Module 4</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Catch a release that silently breaks chat</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai4</code></pre></div>
-<p>Roll out v2 first, then switch to v3. Waiting separates the revisions so rollback has a known target.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai4 apply -f labs/release-v2.yaml
-kubectl --context chaigpt-lab -n chai4 rollout status deployment/chaigpt --timeout=180s
-kubectl --context chaigpt-lab -n chai4 apply -f labs/release-v3.yaml
-kubectl --context chaigpt-lab -n chai4 rollout status deployment/chaigpt --timeout=180s</code></pre></div>
-<p>Send “I ordered masala chai” then “What did I order?” in the same tab. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai4 port-forward deployment/chaigpt 8080:8080</code></pre></div>
-<p>Replace only the app container. v3.1 deliberately returns blank replies even though its readiness probe passes.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai4 set image deployment/chaigpt app=chaigpt:v3.1
-kubectl --context chaigpt-lab -n chai4 rollout status deployment/chaigpt --timeout=180s</code></pre></div>
-<p>Send another question. Look for the empty reply warning. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai4 port-forward deployment/chaigpt 8080:8080</code></pre></div>
-<p>Undo that revision and wait until v3 is serving again.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai4 rollout undo deployment/chaigpt
-kubectl --context chaigpt-lab -n chai4 rollout status deployment/chaigpt --timeout=180s</code></pre></div>
-<p>Ask “What is a Pod?” and check the version beside your chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai4 port-forward deployment/chaigpt 8080:8080</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai4 --wait=false</code></pre></div>
-</section>
-<section id="m5"><a href="5-1.html">← Module 5</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Open a private preview</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
+<section id="m1"><a href="1-1.html">Lesson 1.1</a> · <a href="#m0">Setup</a><h2>Module 1 · Keep five copies online</h2>
+<h3>Read <a id="l1-1" href="1-1.html">1.1</a> · <a id="l1-2" href="1-2.html">1.2</a> · <a id="l1-3" href="1-3.html">1.3</a> · Launch five copies</h3>
+<p>Your friends shared the link. Give ChaiGPT one workspace for the whole course. Create it only once.</p>
 <div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chat</code></pre></div>
-<p>Read the greeting from a ConfigMap. Wait for the new Pods before checking the welcome text.</p>
+<p>Submit the Deployment from 1.3 with a 64 MiB memory request per Pod instead of the story’s 2 GiB. The /ready check waits for the server to accept requests. Wait for the rollout, then count five Ready Pods.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/app.yaml
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s
+kubectl --context chaigpt-lab -n chat get pods</code></pre></div>
+<p>Ask “What is a Pod?” and check the version beside your chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward deployment/chaigpt 8080:8080</code></pre></div>
+<p>Traffic eases. Scale down to two, then bring all five back for the next rush. The Deployment keeps its identity while its Pods change. Save the UID printed at the end to compare in Module 9.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat scale deployment/chaigpt --replicas=2
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=240s
+kubectl --context chaigpt-lab -n chat scale deployment/chaigpt --replicas=5
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=240s
+kubectl --context chaigpt-lab -n chat get deployment chaigpt -o custom-columns=UID:.metadata.uid,READY:.status.readyReplicas</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · Five v2 copies are online. Keep the Deployment and its UID.<br><a href="2-1.html">Continue to 2.1 →</a></aside>
+</section>
+<section id="m2"><a href="2-1.html">Lesson 2.1</a> · <a href="#m1">← Module 1</a> · <a href="#m0">Setup</a><h2>Module 2 · Follow a message through a Pod</h2>
+
+<h3>Read <a id="l2-1" href="2-1.html">2.1</a> · <a id="l2-2" href="2-2.html">2.2</a> · Inspect v2</h3>
+<p>Keep v2 serving your friends. First inspect a live copy with exec. Then start one separate test Pod called chaigpt to try the new model without touching those five copies. The Deployment and the test Pod have different resource types.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat exec deployment/chaigpt -- ls /model
+kubectl --context chaigpt-lab -n chat apply -f labs/pod.yaml
+kubectl --context chaigpt-lab -n chat wait --for=condition=Ready pod/chaigpt --timeout=120s
+kubectl --context chaigpt-lab -n chat exec pod/chaigpt -- ls /model</code></pre></div>
+<h3>Read <a id="l2-3" href="2-3.html">2.3</a> · Stage the new model</h3>
+<p>Wait for each deletion to finish. Replace the standalone Pod so you can change its containers. In v3 the init container copies the bundled model into a shared folder and verifies it before the app starts.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat delete pod chaigpt
+kubectl --context chaigpt-lab -n chat apply -f labs/model.yaml
+kubectl --context chaigpt-lab -n chat wait --for=condition=Ready pod/chaigpt --timeout=120s
+kubectl --context chaigpt-lab -n chat logs chaigpt -c get-model</code></pre></div>
+<h3>Read <a id="l2-4" href="2-4.html">2.4</a> · Watch a test request</h3>
+<p>Now add a second running container that watches the shared log. Look for 2/2 Ready.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat delete pod chaigpt
+kubectl --context chaigpt-lab -n chat apply -f labs/v3.yaml
+kubectl --context chaigpt-lab -n chat wait --for=condition=Ready pod/chaigpt --timeout=120s
+kubectl --context chaigpt-lab -n chat get pods</code></pre></div>
+<p>Ask “What is a Pod?” and check the version beside your chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward pod/chaigpt 8080:8080</code></pre></div>
+<p>Read the sidecar output. Look for reply=ok, then retire only the test Pod. Your five live copies should still be Ready.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat logs pod/chaigpt -c log-shipper
+kubectl --context chaigpt-lab -n chat delete pod chaigpt
+kubectl --context chaigpt-lab -n chat get deployment chaigpt</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · The test Pod is gone. v2 is still live and the v3 design is ready.<br><a href="3-1.html">Continue to 3.1 →</a></aside>
+</section>
+<section id="m3"><a href="3-1.html">Lesson 3.1</a> · <a href="#m2">← Module 2</a> · <a href="#m0">Setup</a><h2>Module 3 · Import sample chats</h2>
+
+<h3>Read <a id="l3-1" href="3-1.html">3.1</a> · <a id="l3-2" href="3-2.html">3.2</a> · <a id="l3-3" href="3-3.html">3.3</a> · Run background work beside the app</h3>
+<p>Which controller would replace a lost Pod? Find the ReplicaSet with five ready copies. Its name is the prefix shared by their Pod names.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat get replicasets -l app=chaigpt
+kubectl --context chaigpt-lab -n chat get pods -l app=chaigpt</code></pre></div>
+<p>While the five copies serve v2, prepare the import for launch. Expect one collector per node. The import and cleanup use disposable sample data, so your chats stay private.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/collector.yaml -f labs/import.yaml -f labs/cronjob.yaml
+kubectl --context chaigpt-lab -n chat rollout status daemonset/node-collector
+kubectl --context chaigpt-lab -n chat wait --for=condition=complete job/import-chats --timeout=120s
+kubectl --context chaigpt-lab -n chat logs job/import-chats
+kubectl --context chaigpt-lab -n chat get cronjobs</code></pre></div>
+<p>Test the scheduled task immediately by creating a Job from its template.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat create job cleanup-now --from=cronjob/nightly-cleanup
+kubectl --context chaigpt-lab -n chat wait --for=condition=complete job/cleanup-now --timeout=120s
+kubectl --context chaigpt-lab -n chat logs job/cleanup-now</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · The import finished. Leave the collector and schedule in place.<br><a href="4-1.html">Continue to 4.1 →</a></aside>
+</section>
+<section id="m4"><a href="4-1.html">Lesson 4.1</a> · <a href="#m3">← Module 3</a> · <a href="#m0">Setup</a><h2>Module 4 · Catch a release that silently breaks chat</h2>
+
+<h3>Read <a id="l4-1" href="4-1.html">4.1</a> · <a id="l4-2" href="4-2.html">4.2</a> · Release the tested version</h3>
+<p>Promote the Pod design you tried in Module 2. First set the rolling update rules and tune the readiness interval on v2. During a rollout, extra Pods may appear while older ones finish shutting down. Then apply the v3 template. Watch the same Deployment replace its Pods.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/release-v2.yaml
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s
+kubectl --context chaigpt-lab -n chat apply -f labs/release-v3.yaml
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s</code></pre></div>
+<p>Send “I ordered masala chai” then “What did I order?” in the same tab. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward deployment/chaigpt 8080:8080</code></pre></div>
+<h3>Read <a id="l4-3" href="4-3.html">4.3</a> · Recover from a silent failure</h3>
+<p>Replace only the app container. v3.1 deliberately returns blank replies even though its readiness probe passes.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat set image deployment/chaigpt app=chaigpt:v3.1
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s</code></pre></div>
+<p>Send another question. Look for the empty reply warning. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward deployment/chaigpt 8080:8080</code></pre></div>
+<p>Undo that revision and wait until v3 is serving again.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat rollout undo deployment/chaigpt
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s</code></pre></div>
+<p>Ask “What is a Pod?” and check the version beside your chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward deployment/chaigpt 8080:8080</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · v3 is serving again. The risky release is in the rollout history.<br><a href="5-1.html">Continue to 5.1 →</a></aside>
+</section>
+<section id="m5"><a href="5-1.html">Lesson 5.1</a> · <a href="#m4">← Module 4</a> · <a href="#m0">Setup</a><h2>Module 5 · Open a private preview</h2>
+
+<h3>Read <a id="l5-1" href="5-1.html">5.1</a> · Personalise the greeting</h3>
+<p>Your rollback left v3 running. Now change its greeting without rebuilding the image. Apply the ConfigMap and the template that reads it.</p>
 <div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/settings.yaml -f labs/greeting-app.yaml
 kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s</code></pre></div>
 <p>Check for “What are you brewing?” Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
 <div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward deployment/chaigpt 8080:8080</code></pre></div>
+<h3>Read <a id="l5-2" href="5-2.html">5.2</a> · Gate the preview</h3>
 <p>Create a Secret using a disposable practice code. Never enter a real password here. Then require the code in ChaiGPT.</p>
 <div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat create secret generic chat-access --from-literal=invite=tea-demo
 kubectl --context chaigpt-lab -n chat apply -f labs/preview-app.yaml
 kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s</code></pre></div>
+<h3>Read <a id="l5-3" href="5-3.html">5.3</a> · <a id="l5-4" href="5-4.html">5.4</a> · Separate app and reader permissions</h3>
 <p>Give the app a dedicated identity. Grant a separate status reader permission to list Pods. The permission check should return yes.</p>
 <div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/accounts.yaml -f labs/restricted-app.yaml -f labs/pod-list.yaml -f labs/status-binding.yaml
 kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=180s
 kubectl --context chaigpt-lab -n chat auth can-i list pods --as=system:serviceaccount:chat:status-reader</code></pre></div>
 <p>Try a wrong code first, then tea-demo. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
 <div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward deployment/chaigpt 8080:8080</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chat --wait=false</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · The private preview uses tea-demo. Keep this practice code for the rest of the project.<br><a href="6-1.html">Continue to 6.1 →</a></aside>
 </section>
-<section id="m6"><a href="6-1.html">← Module 6</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Give ChaiGPT a stable address</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai6</code></pre></div>
-<p>Create the backend and a Service. Check that its EndpointSlice contains addresses for the ready Pods.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai6 apply -f labs/release-v2.yaml -f labs/service.yaml
-kubectl --context chaigpt-lab -n chai6 rollout status deployment/chaigpt --timeout=180s
-kubectl --context chaigpt-lab -n chai6 get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
+<section id="m6"><a href="6-1.html">Lesson 6.1</a> · <a href="#m5">← Module 5</a> · <a href="#m0">Setup</a><h2>Module 6 · Give ChaiGPT a stable address</h2>
+
+<h3>Read <a id="l6-1" href="6-1.html">6.1</a> · Route requests to the existing Pods</h3>
+<p>Your private preview is ready. Put one stable name in front of the five existing Pods. The EndpointSlice should show their addresses. If it is empty, check again after a few seconds.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/service.yaml
+kubectl --context chaigpt-lab -n chat get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
+<h3>Read <a id="l6-2" href="6-2.html">6.2</a> · <a id="l6-3" href="6-3.html">6.3</a> · Test from inside and outside the cluster</h3>
 <p>Run a temporary client Pod inside the cluster. It asks the Service for app details by name on port 80. The Service forwards to 8080. Look for a Pod name in the response.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai6 run visitor --image=chaigpt:v2 --restart=Never --command -- python -c &#x27;import urllib.request as u; print(u.urlopen(&quot;http://chat-api/api/info&quot;).read())&#x27;
-kubectl --context chaigpt-lab -n chai6 wait --for=jsonpath={.status.phase}=Succeeded pod/visitor --timeout=90s
-kubectl --context chaigpt-lab -n chai6 logs visitor</code></pre></div>
-<p>Try the Service from your laptop. The tunnel selects one backend. Ingress and policy examples in the lesson need separate cluster add-ons. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai6 port-forward service/chat-api 8080:80</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai6 --wait=false</code></pre></div>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat run visitor --image=chaigpt:v2 --restart=Never --command -- python -c &#x27;import urllib.request as u; print(u.urlopen(&quot;http://chat-api/api/info&quot;).read())&#x27;
+kubectl --context chaigpt-lab -n chat wait --for=jsonpath={.status.phase}=Succeeded pod/visitor --timeout=90s
+kubectl --context chaigpt-lab -n chat logs visitor</code></pre></div>
+<p>Use tea-demo again. Try the Service from your laptop. The tunnel selects one backend. Ingress and policy examples in the lesson need separate cluster add-ons. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward service/chat-api 8080:80</code></pre></div>
+
+<p>Remove only the temporary visitor so you can run the check again. Keep the Service.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat delete pod visitor</code></pre></div>
+<aside><strong>Checkpoint</strong> · chat-api reaches your private v3 Pods. Keep the Service.<br><a href="7-1.html">Continue to 7.1 →</a></aside>
 </section>
-<section id="m7"><a href="7-1.html">← Module 7</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Keep a reply after a Pod disappears</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai7</code></pre></div>
-<p>Attach a persistent volume to /data. We’ll save one sample reply explicitly. Normal chats stay in the browser tab.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai7 apply -f labs/history-claim.yaml -f labs/history-chat.yaml
-kubectl --context chaigpt-lab -n chai7 wait --for=condition=Ready pod/history-chat --timeout=120s
-kubectl --context chaigpt-lab -n chai7 get pvc</code></pre></div>
-<p>Inside the Pod, send a question to ChaiGPT and save its JSON response on the volume.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai7 exec history-chat -- python -c &#x27;import urllib.request as u,json; open(&quot;/data/reply&quot;,&quot;wb&quot;).write(u.urlopen(&quot;<a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a>/api/chat&quot;,json.dumps(dict(message=&quot;What is a Pod?&quot;)).encode()).read())&#x27;</code></pre></div>
-<p>Replace just the Pod. The new Pod mounts the same claim. Read the old reply with cat before deleting the workspace.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai7 delete pod history-chat
-kubectl --context chaigpt-lab -n chai7 apply -f labs/history-chat.yaml
-kubectl --context chaigpt-lab -n chai7 wait --for=condition=Ready pod/history-chat --timeout=120s
-kubectl --context chaigpt-lab -n chai7 exec history-chat -- cat /data/reply</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai7 --wait=false</code></pre></div>
+<section id="m7"><a href="7-1.html">Lesson 7.1</a> · <a href="#m6">← Module 6</a> · <a href="#m0">Setup</a><h2>Module 7 · Keep a reply after a Pod disappears</h2><p>The separate BusyBox exercise uses its own resources. For the continuing ChaiGPT project, use the commands here.</p>
+
+<h3>Read <a id="l7-1" href="7-1.html">7.1</a> · <a id="l7-2" href="7-2.html">7.2</a> · Attach storage to the same deployment</h3>
+<p>A friend wants to keep a reply after maintenance. Request a disk with a PersistentVolumeClaim, then patch the existing app container to mount it at /data. A patch updates just the listed fields. All five Pods share one node here, so ReadWriteOnce works. Check that the claim becomes Bound.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat apply -f labs/history-claim.yaml
+kubectl --context chaigpt-lab -n chat patch deployment chaigpt --patch-file labs/storage-patch.yaml
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=240s
+kubectl --context chaigpt-lab -n chat get pvc</code></pre></div>
+<h3>Read <a id="l7-3" href="7-3.html">7.3</a> · Keep a reply across a restart</h3>
+<p>Save one sample reply. The shell sends labs/save.py through standard input (-i) to Python inside the app container (-c app). It uses the existing invite, asks a question and writes the answer and Pod name to /data/reply. Note that name. Browser conversations still stay in the tab.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat exec -i deployment/chaigpt -c app -- python - &lt; labs/save.py
+kubectl --context chaigpt-lab -n chat get pods -l app=chaigpt</code></pre></div>
+<p>Restart the Deployment to replace all five Pods. Compare the Running names. Older Pods may show Terminating for a short time. Read the file from a new Pod with cat. The old Pod name in the file proves the reply survived.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat rollout restart deployment/chaigpt
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=240s
+kubectl --context chaigpt-lab -n chat get pods -l app=chaigpt
+kubectl --context chaigpt-lab -n chat exec deployment/chaigpt -c app -- cat /data/reply</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · The saved reply survived replacement. Keep the claim attached.<br><a href="8-1.html">Continue to 8.1 →</a></aside>
 </section>
-<section id="m8"><a href="8-1.html">← Module 8</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Check startup, readiness and liveness</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai8</code></pre></div>
-<p>Run the fixed image with laptop-sized memory settings. Inspect the probe paths in describe and check the startup log.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai8 apply -f labs/warmup-test.yaml
-kubectl --context chaigpt-lab -n chai8 wait --for=condition=Ready pod/warmup-test --timeout=120s
-kubectl --context chaigpt-lab -n chai8 describe pod warmup-test
-kubectl --context chaigpt-lab -n chai8 logs warmup-test</code></pre></div>
-<p>Try /started, /ready and /live in your browser. Each should return ok. Visit / for chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai8 port-forward pod/warmup-test 8080:8080</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai8 --wait=false</code></pre></div>
+<section id="m8"><a href="8-1.html">Lesson 8.1</a> · <a href="#m7">← Module 7</a> · <a href="#m0">Setup</a><h2>Module 8 · Check startup, readiness and liveness</h2><p>The crash in the story is a diagnosis exercise. Here you’ll inspect the running release and protect it without causing an out-of-memory crash.</p>
+
+<h3>Read <a id="l8-1" href="8-1.html">8.1</a> · <a id="l8-2" href="8-2.html">8.2</a> · <a id="l8-3" href="8-3.html">8.3</a> · Inspect startup and health checks</h3>
+<p>Find the Pod names and restart counts. Read the last ten lines of app output from each matching Pod. --prefix tells you which Pod wrote each line. Healthy copies should log that they are listening on port 8080.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat get pods -l app=chaigpt
+kubectl --context chaigpt-lab -n chat logs -l app=chaigpt -c app --prefix --tail=10</code></pre></div>
+<p>The restart raised a question. How does Kubernetes know when to send traffic? The /ready check already gates requests. Add a startup check to allow time to load the model and a liveness check to detect a stuck process. Inspect the new memory budget and all three probes under the app container.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat patch deployment chaigpt --patch-file labs/health-patch.yaml
+kubectl --context chaigpt-lab -n chat rollout status deployment/chaigpt --timeout=240s
+kubectl --context chaigpt-lab -n chat describe deployment chaigpt
+kubectl --context chaigpt-lab -n chat logs deployment/chaigpt -c app</code></pre></div>
+<p>Try /started, /ready and /live in your browser. Each should return ok. Visit / and use tea-demo for chat. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward service/chat-api 8080:80</code></pre></div>
+
+<aside><strong>Checkpoint</strong> · The checks protect the same five copies. The Service and disk are still attached.<br><a href="9-1.html">Continue to 9.1 →</a></aside>
 </section>
-<section id="m9"><a href="9-1.html">← Module 9</a> · <a href="#m0">First time? Set up ChaiGPT</a><h2>Repair the final Service</h2>
-<p>Create a separate workspace for this module. If it already exists from a previous session, resume where you left off.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab create namespace chai9</code></pre></div>
-<p>Deploy ChaiGPT and give its Service an incorrect selector. The Pods are ready but there should be no backend addresses.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai9 apply -f labs/release-v2.yaml -f labs/service.yaml
-kubectl --context chaigpt-lab -n chai9 rollout status deployment/chaigpt --timeout=180s
-kubectl --context chaigpt-lab -n chai9 patch service chat-api -p &#x27;{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;typo&quot;}}}&#x27;
-kubectl --context chaigpt-lab -n chai9 get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
+<section id="m9"><a href="9-1.html">Lesson 9.1</a> · <a href="#m8">← Module 8</a> · <a href="#m0">Setup</a><h2>Module 9 · Repair the final Service</h2><p>The separate timed workshop uses its own resources. For the continuing ChaiGPT project, use the commands here.</p>
+
+<h3>Read <a id="l9-1" href="9-1.html">9.1</a> · <a id="l9-2" href="9-2.html">9.2</a> · Break the route without stopping the app</h3>
+<p>Your release should still have five ready replicas, even though the separate workshop calls for two. Check the Service before breaking it. The address list can temporarily include older Pods that are shutting down.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat get deployment chaigpt
+kubectl --context chaigpt-lab -n chat get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
+<p>Final incident. Simulate a typo in the Service from Module 6. The patch changes only the selector. Check again in a few seconds until the endpoint addresses disappear. The Pods should still be Ready.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat patch service chat-api -p &#x27;{&quot;spec&quot;:{&quot;selector&quot;:{&quot;app&quot;:&quot;typo&quot;}}}&#x27;
+kubectl --context chaigpt-lab -n chat get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
 <p>Compare the Pod labels with the selector. Reapply the original Service file to restore the match. Check the endpoints again after a few seconds.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai9 get pods --show-labels
-kubectl --context chaigpt-lab -n chai9 describe service chat-api
-kubectl --context chaigpt-lab -n chai9 apply -f labs/service.yaml
-kubectl --context chaigpt-lab -n chai9 get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
-<p>Verify the repair with a real question. Then try the timed workshop in Module 9. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chai9 port-forward service/chat-api 8080:80</code></pre></div>
-<p>Finished? Delete this module’s workspace and its data to free memory. Skip this if you’re coming back.</p>
-<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab delete namespace chai9 --wait=false</code></pre></div>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat get pods --show-labels
+kubectl --context chaigpt-lab -n chat describe service chat-api
+kubectl --context chaigpt-lab -n chat apply -f labs/service.yaml
+kubectl --context chaigpt-lab -n chat get endpointslices -l kubernetes.io/service-name=chat-api</code></pre></div>
+<h3>Read <a id="l9-3" href="9-3.html">9.3</a> · Prove recovery</h3>
+<p>Use tea-demo and ask a real question to verify the repair. Then try the timed workshop in Module 9. Run this command, open <a href="http://localhost:8080" target="_blank" rel="noopener">http://localhost:8080</a> and refresh the page. Press Ctrl+C here when done to close the tunnel.</p>
+<div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat port-forward service/chat-api 8080:80</code></pre></div>
+
+<p>Compare this UID with Module 1. The Deployment is the same. Your saved reply should still show the Pod from Module 7.</p><div><button>Copy</button><pre><code>kubectl --context chaigpt-lab -n chat get deployment chaigpt -o custom-columns=UID:.metadata.uid,READY:.status.readyReplicas
+kubectl --context chaigpt-lab -n chat exec deployment/chaigpt -c app -- cat /data/reply</code></pre></div>
+<aside><strong>Checkpoint</strong> · One Deployment, five healthy copies, a working route and a saved reply. You can now retire the lab using Setup 0.2.<br><a href="9-q.html">Final quiz →</a></aside>
 </section>
 <p>Done for today? Run <code>minikube stop -p chaigpt-lab</code>. Restart it with <code>minikube start -p chaigpt-lab</code> next time.</p>
 </main>

@@ -1,0 +1,15 @@
+# Merge into the existing Pod template by container name.
+spec:
+  template:
+    spec:
+      securityContext:
+        fsGroup: 10001
+      volumes:
+      - name: history
+        persistentVolumeClaim:
+          claimName: chat-history
+      containers:
+      - name: app
+        volumeMounts:
+        - name: history
+          mountPath: /data

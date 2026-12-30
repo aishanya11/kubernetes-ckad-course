@@ -15,6 +15,7 @@ spec:
       containers:
         - name: chaigpt
           image: chaigpt:v2
+          readinessProbe: {httpGet: {path: /ready, port: 8080}, periodSeconds: 2}
           resources:
             requests:
               memory: 64Mi

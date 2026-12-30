@@ -3,6 +3,7 @@ kind: Pod
 metadata:
   name: chaigpt
 spec:
+  terminationGracePeriodSeconds: 3
   initContainers:
   - name: get-model
     image: get-model:v1
@@ -12,6 +13,7 @@ spec:
   containers:
   - name: app
     image: chaigpt:v3
+    readinessProbe: {httpGet: {path: /ready, port: 8080}, periodSeconds: 2}
     volumeMounts:
     - name: model
       mountPath: /model
