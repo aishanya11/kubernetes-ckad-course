@@ -367,7 +367,7 @@ course.modules[4] = {
         },
         {
           "title": "Check revision 2 before choosing it",
-          "body": "Add `--revision=2` to inspect that one template. Read the image beside the app container. It says `chaigpt:v3`, the version that passed both test chats. The other containers are also in the full template. This command only reads history.",
+          "body": "Revision 2 is an example from the story. Your history may differ. Find the revision you want to inspect and substitute its number in `--revision=2`. Read the image beside the app container. It says `chaigpt:v3`, the version that passed both test chats. The other containers are also in the full template. This command only reads history.",
           "source": "Practice terminal · example",
           "code": "kubectl rollout history deployment/chaigpt --revision=2",
           "output": "Pod Template:\n  Containers:\n   app:\n    Image: chaigpt:v3",
@@ -394,7 +394,7 @@ course.modules[4] = {
         },
         {
           "title": "Restore the verified template",
-          "body": "`rollout undo` starts a replacement using an older template. `--to-revision=2` selects the one we verified. Without that flag, undo targets the previous revision. Kubernetes restores the Pod template, including the containers and mounts. It doesn’t restore deleted chat data or change the desired replica count.",
+          "body": "`rollout undo` starts a replacement using an older template. Here `--to-revision=2` selects the template verified in the story. In the local project, use plain `rollout undo` immediately after the bad release to return to v3. Without that flag, undo targets the previous revision. Kubernetes restores the Pod template, including the containers and mounts. It doesn’t restore deleted chat data or change the desired replica count.",
           "source": "Practice terminal · example",
           "code": "kubectl rollout undo deployment/chaigpt --to-revision=2",
           "output": "deployment.apps/chaigpt rolled back",

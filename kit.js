@@ -142,7 +142,10 @@
     mobileMenu = false;
     for (const d of drawers) localStorage.setItem(d.key, active === d ? 'open' : 'closed');
     fit();
-    if (drawer?.id==='journey') {
+    centerJourney();
+  }
+  function centerJourney() {
+    if (active?.id==='journey') {
       const panel = document.getElementById('journey');
       const here = panel.querySelector('.cur');
       if (here) panel.scrollTop = Math.max(0,here.offsetTop-panel.clientHeight/2);
@@ -171,8 +174,9 @@
   });
   mobile.addEventListener('change', () => { mobileMenu = false; fit(); });
   addEventListener('resize', fit);
-  addEventListener('pageshow', () => { mobileMenu = false; fit(); });
+  addEventListener('pageshow', () => { mobileMenu = false; fit(); centerJourney(); });
   fit();
+  centerJourney();
   const kit = document.getElementById('kit');
   kit.querySelectorAll('pre').forEach(pre => {
     pre.tabIndex = 0;

@@ -388,7 +388,7 @@ course.modules[8] = {
     },
     {
       "title": "Slow, busy or stuck?",
-      "hook": "By morning, ChaiGPT loads only recent chats. The fixed build can take 75 seconds to start. Your new teammate suggests restarting any copy that fails to reply for 30 seconds. What would that do during startup?",
+      "hook": "By morning, ChaiGPT loads only recent chats. In this production incident, startup takes 75 seconds. Your new teammate suggests restarting any copy that fails to reply for 30 seconds. What would that do during startup?",
       "tip": "Ask whether restarting this container would help. A busy app may need a break from traffic. Restarting every copy during a shared outage can make recovery harder.",
       "docs": [
         "https://kubernetes.io/docs/concepts/workloads/pods/probes/",
@@ -469,7 +469,7 @@ course.modules[8] = {
         },
         {
           "title": "Read the evidence after the fix",
-          "body": "Use `--watch` to see changes as they happen. The model loads in 75 seconds. At 90 seconds a burst fills the queue and readiness drops. By 110 seconds the queue clears and the app is ready again. RESTARTS stayed at zero. Press `Ctrl+C` to stop watching. The Pod keeps running.",
+          "body": "Use `--watch` to see changes as they happen. This replay shows a 75-second startup and a busy queue. The local demo loads its small model before opening the port, then returns HTTP 200 on all three checks. At 90 seconds a burst fills the queue and readiness drops. By 110 seconds the queue clears and the app is ready again. RESTARTS stayed at zero. Press `Ctrl+C` to stop watching. The Pod keeps running.",
           "source": "Test replay · observer’s notes",
           "code": "kubectl get pod warmup-test -n chat --watch",
           "output": "TIME    READY  RESTARTS\n 15s    0/1    0\n 80s    1/1    0\n 90s    0/1    0\n110s    1/1    0",

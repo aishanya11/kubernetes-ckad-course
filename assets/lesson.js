@@ -56,6 +56,12 @@
       return '<a href="'+encodeURI(url)+'" target="_blank" rel="noopener noreferrer">'+escape(name)+'</a>';
     });
     $('body').innerHTML = '<b>'+escape(lesson.title)+'</b><div class="bigp"><p>'+inline(lesson.next)+'</p><details><summary>Official Kubernetes references</summary>'+links.join(' · ')+'</details></div>';
+    if (page === '0-2.html') {
+      const project = document.createElement('a');
+      project.href = 'labs.html#m0';
+      project.textContent = 'Before Module 1, build the ChaiGPT images for your local project →';
+      $('body').append(project);
+    }
   }
   function explain(step) {
     $('body').innerHTML = '<b>'+escape(step.title)+'</b><p>'+inline(step.body)+'</p>';

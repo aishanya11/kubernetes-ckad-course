@@ -4,7 +4,7 @@ course.earlyKit = [
     ]],
     ['1-3.html', '1.3 Objects and desired state', [
       ['kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5 --dry-run=client -o yaml > app.yaml',
-        'Skip this if you already have app.yaml. This writes a local draft. Add the memory request shown in My Kit before applying.',
+        'This optional draft overwrites app.yaml. The story requests 2Gi per Pod, or 10Gi for five copies. For Minikube, skip this draft and use the ChaiGPT project link for labs/app.yaml (64Mi per Pod).',
         'Generate app.yaml (optional)', [
           ['create deployment chaigpt', 'Name the Deployment chaigpt.'],
           ['--image=chaigpt:v2', 'Use version v2 of the ChaiGPT image from the story.'],
@@ -14,7 +14,7 @@ course.earlyKit = [
           ['> app.yaml', 'Your shell saves the output in the current folder, replacing any file with this name.'],
         ]],
       ['kubectl apply -f app.yaml',
-        'Read app.yaml and create or update the Deployment in your current cluster.',
+        'This example uses your current cluster and namespace. For the continuing project, use the commands in the ChaiGPT project link to target chaigpt-lab and the chat namespace.',
         'Apply the file', [
           ['apply', 'Tell Kubernetes what you want it to run. It works toward that state.'],
           ['-f app.yaml', 'Use the file from step 1 or your own saved copy. Run this from its folder.'],

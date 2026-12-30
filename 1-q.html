@@ -211,7 +211,20 @@ function show1(n) {
   const feedback = p === x.a ? 'Correct.' : 'Answer ' + 'ABCD'[x.a] + ' is correct.';
   $('body').innerHTML = `<b>${x.q}</b><div class="opts">${options.join('')}</div>` +
     (p == null ? '' : `<p class="why" role="status"><b>${feedback}</b> ${x.why}${p === x.a ? '' : '<br><small>Review ' + x.review + '</small>'}</p>`);
-  $('body').querySelectorAll('.opts button').forEach(b => (b.onclick = () => { picks[n - 1] = +b.dataset.i; localStorage.setItem(KEY, JSON.stringify(picks)); dispatchEvent(new Event('quizchange')); show1(n); }));
+  $('body').querySelectorAll('.opts button').forEach(button => {
+    button.onclick = () => {
+      picks[n - 1] = +button.dataset.i;
+      localStorage.setItem(KEY, JSON.stringify(picks));
+      dispatchEvent(new Event('quizchange'));
+      show1(n);
+      const feedback = $('body').querySelector('.why');
+      feedback.tabIndex = -1;
+      feedback.focus({preventScroll:true});
+      if (feedback.getBoundingClientRect().bottom > document.querySelector('.bar').getBoundingClientRect().top) {
+        feedback.scrollIntoView({block:'center'});
+      }
+    };
+  });
 }
 // Quiz already finished? Open on the score, with a reset button.
 let finished = Q.every((_, i) => picks[i] != null);

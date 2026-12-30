@@ -51,7 +51,7 @@ try {
     return reply.result.value;
   }
   async function open(file) {
-    await send('Page.navigate',{url:new URL('../'+file,import.meta.url).href});
+    await send('Page.navigate',{url:new URL(file, process.env.COURSE_URL || new URL('../',import.meta.url)).href});
     for (let retry=0;retry<100;retry++) {
       await pause(50);
       if (await evaluate('window.course?.page==='+JSON.stringify(file)+' && document.readyState==="complete"')) return;
@@ -90,7 +90,9 @@ try {
         check(choice.getAttribute('aria-pressed')==='true','diagram failed');
       }
       if (quiz && i<dots.length-1) {
+        const answering = !$('.opts button').disabled;
         $('.opts button').click();
+        if (answering) check(document.activeElement === $('.why'),'feedback not focused');
         check($('.why') && !$('.opts button:enabled'),'missing feedback');
       }
     }
@@ -135,20 +137,19 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await open('index.html');
     const pages = await evaluate('course.pages');
+    assert.ok(await evaluate('document.querySelector("footer i").getBoundingClientRect().bottom >= document.documentElement.scrollHeight - 16'));
     assert.ok(await evaluate('document.querySelector(".about h2").textContent==="About the course"'));
     assert.ok(await evaluate('document.body.scrollWidth<=innerWidth'));
-    if (width===375) {
-      assert.equal(await evaluate('document.querySelector("#syllabus").offsetWidth'),0);
-      await evaluate('document.querySelector("#index-button").click()');
-    } else {
-      assert.ok(await evaluate('document.querySelector(".index").getBoundingClientRect().right < document.querySelector("main").getBoundingClientRect().left'));
-    }
-    assert.ok(await evaluate('document.querySelector("#syllabus").offsetWidth>0'));
+    assert.ok(await evaluate('document.querySelector("#syllabus").inert'));
+    await evaluate('document.querySelector("#toggle").click()');
+    assert.ok(await evaluate('!document.querySelector("#syllabus").inert'));
     assert.equal(await evaluate('document.querySelectorAll("#syllabus details").length'),10);
-    await evaluate('document.querySelector("#syllabus details:last-child summary").click()');
-    assert.ok(await evaluate('document.querySelector("#syllabus details:last-child a.quiz").offsetWidth>0'));
+    await evaluate('document.querySelector("#syllabus details:last-of-type summary").click()');
+    assert.ok(await evaluate('document.querySelector("#syllabus details:last-of-type a.quiz").offsetWidth>0'));
 
-    assert.equal(await evaluate('document.querySelectorAll("#syllabus a").length'),pages.length);
+    assert.equal(await evaluate('document.querySelectorAll("#syllabus details a").length'),pages.length);
+    await evaluate('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))');
+    assert.ok(await evaluate('document.querySelector("#syllabus").inert'));
     if (width===1440) await evaluate('document.querySelector("#theme").click()');
     let states=0;
     for (const file of pages) {
@@ -159,6 +160,12 @@ try {
     await open('index.html');
     assert.equal(await evaluate('document.querySelector(".resume").getAttribute("href")'),pages.at(-1));
     assert.ok(await evaluate('document.querySelector("#syllabus .recent").closest("details").open'));
+    if (width===1440) {
+      await open('1-1.html');
+      await evaluate('document.querySelector("#jtoggle").click()');
+      await open('1-2.html');
+      assert.ok(await evaluate('document.body.classList.contains("jopen") && document.querySelector("#journey .cur").getBoundingClientRect().bottom <= innerHeight'));
+    }
     console.log(width+'px: '+pages.length+' pages, '+states+' steps and quiz states');
   }
 } finally {

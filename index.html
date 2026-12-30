@@ -6,6 +6,7 @@
 <title>Learn Kubernetes</title>
 
 <script src="theme.js"></script>
+<link rel="stylesheet" href="assets/theme.css">
 <style>
   #theme {position:fixed;top:14px;right:14px;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
   #theme:hover, #theme:focus-visible {background:var(--soft);color:var(--accent)}
@@ -16,7 +17,8 @@
   :root[data-theme="dark"] {color-scheme:dark; --accent:#90abff; --soft:#222e50; --ok:#3fb950; --okSoft:#17291d; --bad:#ff8179; --note:#3a3420; --bg:#131621; --card:#1d2231; --ink:#f2f3ff; --muted:#bec6da; --line:#343d51; --stage:#181f34; --dot:#303a58; --wire:#9bb1ff; --warm:#402a20; --rust:#ffb184 }
   * {box-sizing:border-box}
   body {margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
-  main,footer,body>header {width:min(944px,91%);margin:auto}
+  body {display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  main,footer,body>header {width:min(944px,91%);margin:0 auto}
   body>header {padding:20px 0 24px}
   .brand {display:flex;align-items:center;gap:9px;color:var(--accent);font-size:18px;font-weight:700;letter-spacing:-.4px}
   h1,h2,h3,p {margin:0}
@@ -44,7 +46,7 @@
   dt {font-weight:700}
   dd {margin:0}
   code {font:14px ui-monospace,monospace;color:var(--accent)}
-  footer {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0 32px;font-size:14px}
+  footer {display:grid;justify-items:center;gap:5px;margin-top:auto;padding:30px 0 12px;font-size:14px}
   @media(max-width:720px) {
     .stage,dl {grid-template-columns:1fr}
     .stage {padding:20px;gap:10px}
@@ -55,40 +57,27 @@
     .prereq b {display:block}
     #theme {position:absolute}
   }
-  .home,body>header,footer {width:min(1260px,93%);margin:auto}
-  .home {display:grid;grid-template-columns:clamp(270px,24vw,318px) minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start}
-  main {width:100%;min-width:0;margin:0}
-  .index {position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 10px 12px}
-  .index h2 {position:sticky;top:0;background:var(--card);margin:0;padding:16px 10px 12px;font-size:19px;border-bottom:1px solid var(--line)}
-  #syllabus details {border:none;border-radius:0;margin:0;border-bottom:1px solid var(--line)}
-  #syllabus details:last-child {border:0}
-  #syllabus summary {padding:13px 8px;font-size:15px;color:var(--ink)}
-  #syllabus details[open] {padding-bottom:8px}
-  #syllabus details[open] summary,#syllabus summary:hover {color:var(--accent)}
-  #syllabus a {display:flex;gap:8px;padding:8px;color:var(--ink);text-decoration:none;font-size:14px;border-radius:7px;scroll-margin-top:64px}
-  #syllabus a span {min-width:28px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
-  #syllabus .quiz,#syllabus a.recent {color:var(--accent);font-weight:600}
-  #syllabus a:hover,#syllabus a:focus-visible,#syllabus a.recent {background:var(--soft)}
-  #index-button {display:none}
+  body>header {padding-inline:46px}
+  body>header .brand {justify-content:center}
+  #theme {position:fixed}
   .about p {max-width:72ch;margin:0 0 12px}
-  @media(max-width:1050px) {
-    .stage {padding:24px;grid-template-columns:1.8fr 1fr}
-  }
-  @media(max-width:860px) {
-    .home {display:block}
-    .index {position:static;max-height:none;margin-bottom:14px;padding:0 10px}
-    .index h2 {position:static;padding:0;border:0}
-    #index-button {display:flex;justify-content:space-between;align-items:center;width:100%;border:none;background:none;color:var(--ink);font:inherit;padding:12px 6px;cursor:pointer}
-    #index-button::after {content:'+'}
-    #index-button[aria-expanded=true]::after {content:'−'}
-    #index-button[aria-expanded=false] {color:var(--accent)}
-    .index:has([aria-expanded=false]) #syllabus,.index h2>span {display:none}
-    .stage {grid-template-columns:1fr}
-    .stage>svg {max-width:200px}
-  }
+  nav {max-width:calc(100vw - 48px);line-height:1.6}
+  nav .brand {margin:0 8px 14px}
+  nav details {margin:0;border:0;border-radius:0}
+  nav summary {color:var(--ink);font-weight:400}
+  nav a:hover,nav summary:hover,nav a.recent {background:var(--soft);color:var(--accent)}
+nav summary, nav .mod { padding: 6px 8px; border-radius: 7px; font-size: 15px; list-style: none }
+  nav summary { cursor: pointer } nav summary::before { content: '▸ '; color: var(--muted) } nav details[open] summary::before { content: '▾ ' }
+  nav .mod { color: var(--muted) } nav .mod::before { content: '  '; white-space: pre } nav .mod small { float: right; font-size: 12px }
+  nav a { display: block; margin-left: 18px; padding: 5px 8px; border-radius: 7px; font-size: 14.5px; color: var(--ink); text-decoration: none }
+  nav a.on { background: var(--soft); color: var(--accent); font-weight: 600 } nav a.soon { color: var(--muted); pointer-events: none }
+  @media(min-width:1000px) { body:not(.closed) {padding-left:280px} }
+  @media(max-width:999px) { body:not(.closed)::before {content:'';position:fixed;inset:0;background:#0006;z-index:1} }
+  @media(max-width:410px) {body>header .brand {font-size:15px}}
+  @media(prefers-reduced-motion:reduce) { nav {transition:none} }
 </style>
 </head>
-<body>
+<body class="closed">
 <button id="theme" type="button" aria-label="Switch theme">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
@@ -96,22 +85,22 @@
   </svg>
 </button>
 
+<button id="toggle" aria-expanded="false" aria-controls="syllabus" aria-label="Show or hide lessons">☰</button>
+<nav aria-label="Lessons" id="syllabus" inert>
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h19v5a9 9 0 0 1-9 9h-1a9 9 0 0 1-9-9Z" fill="var(--soft)"/><path d="M23 14h2a4 4 0 0 1 0 8h-3M4 28h21"/><path stroke="#E8590C" d="M10 9c3-3-3-4 0-7m7 7c3-3-3-4 0-7"/></svg>Learn Kubernetes</div>
+  <a href="index.html" aria-current="page" style="margin:0 0 6px;font-weight:700">Home</a>
+</nav>
 <header><div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h19v5a9 9 0 0 1-9 9h-1a9 9 0 0 1-9-9Z" fill="var(--soft)"/><path d="M23 14h2a4 4 0 0 1 0 8h-3M4 28h21"/><path stroke="#E8590C" d="M10 9c3-3-3-4 0-7m7 7c3-3-3-4 0-7"/></svg>Learn Kubernetes</div>
 </header>
-<div class="home">
-<aside class="index" aria-label="Course navigation">
-  <h2><span>Course index</span><button type="button" id="index-button" aria-expanded="false" aria-controls="syllabus">Course index</button></h2>
-  <div id="syllabus"></div>
-</aside>
 <main>
   <section class="stage">
     <div>
       <div class="label">Kubernetes foundations · CKAD prep</div>
       <h1>Meet ChaiGPT.</h1>
-      <p>You built a chat app for a few friends. One of them just shared the link. Now thousands of people want to chat. Deploy it once on your laptop, then keep the same app online through all nine modules.</p>
+      <p>You built a chat app for a few friends. Then someone shared the link. Now messages are coming in faster than your server can answer them.</p>
       <div class="actions">
         <a class="start" href="1-1.html">Start lesson 1.1 <span aria-hidden="true">→</span></a>
-        <a href="labs.html">Start the ChaiGPT project</a>
+        <a href="labs.html">Set up the hands-on project</a>
       </div>
     </div>
     <svg viewBox="0 0 320 215" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -133,8 +122,9 @@
   </section>
   <section class="about">
     <h2>About the course</h2>
-    <p>You’re the engineer behind ChaiGPT. When a server fails, how do you keep chats going? When a release breaks replies, how do you get the working version back?</p>
-    <p>Each lesson starts with a problem like these. Make a prediction, follow the diagram, then try the commands on your own laptop. You can also follow the story and take the quizzes without installing anything.</p>
+    <p>Over nine modules, you’ll learn Kubernetes by keeping ChaiGPT running. You’ll start with one overloaded server and figure out how to run five copies of the app. Later, you’ll roll out a new version, spot a bug that leaves chats blank and bring back the working version.</p>
+    <p>Each lesson gives you a chance to decide what to do first. Interactive diagrams show how Kubernetes responds, and each module ends with a short quiz based on a new incident.</p>
+    <p>You can start in your browser without installing anything. For hands-on practice, <a href="labs.html#m0">set up ChaiGPT on your laptop</a> and keep building on the same deployment throughout the course.</p>
   </section>
   <div class="prereq"><b>Prerequisites</b><p>No Kubernetes experience required. Familiarity with <a href="#basics" id="review">servers, the terminal, SSH and Docker</a> helps.</p></div>
   <details id="basics">
@@ -151,8 +141,7 @@
     </div>
   </details>
 </main>
-</div>
-<footer><i>Made with ♥ by Aishanya</i><span>Progress is saved in this browser.</span></footer>
+<footer><span>Progress is saved in this browser.</span><i>Made with <span style="color:#e5484d">♥</span> by Aishanya</i></footer>
 <script>
   const basics = document.getElementById('basics');
   document.getElementById('review').onclick = () => { basics.open = true; basics.querySelector('summary').focus(); };
@@ -169,28 +158,28 @@
 <script src="content/module-9.js"></script>
 <script src="assets/navigation.js"></script>
 <script>
-  const indexButton = document.getElementById('index-button');
-  indexButton.onclick = () => {
-    indexButton.setAttribute('aria-expanded', String(indexButton.getAttribute('aria-expanded') !== 'true'));
-  };
-  const groups = document.querySelectorAll('#syllabus section');
-  for (const group of groups) {
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-    summary.textContent = group.querySelector('h3').textContent.replace(/^(\d+) /, '$1 · ');
-    details.append(summary, ...group.querySelectorAll('a'));
-    group.replaceWith(details);
+  const toggle = document.getElementById('toggle');
+  const lessons = document.getElementById('syllabus');
+  const compact = matchMedia('(max-width:999px)');
+  function showLessons(open) {
+    document.body.classList.toggle('closed', !open);
+    lessons.inert = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    for (const area of document.querySelectorAll('header,main,footer')) area.inert = compact.matches && open;
+    if (open) lessons.querySelector('.recent')?.scrollIntoView({block:'nearest'});
   }
-  function showCurrentModule() {
-    const recent = document.querySelector('.resume')?.getAttribute('href') || '1-1.html';
-    for (const link of document.querySelectorAll('#syllabus a')) {
-      const active = link.getAttribute('href') === recent;
-      link.classList.toggle('recent', active && !!document.querySelector('.resume'));
-      if (active) link.closest('details').open = true;
+  toggle.onclick = () => showLessons(lessons.inert);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !lessons.inert) {
+      showLessons(false);
+      toggle.focus();
     }
-  }
-  showCurrentModule();
-  addEventListener('pageshow', showCurrentModule);
+  });
+  document.addEventListener('click', event => {
+    if (!lessons.inert && !lessons.contains(event.target) && !toggle.contains(event.target)) showLessons(false);
+  });
+  compact.addEventListener('change', () => showLessons(false));
+  addEventListener('pageshow', () => showLessons(false));
 </script>
 </body>
 </html>
