@@ -55,18 +55,36 @@
     .prereq b {display:block}
     #theme {position:absolute}
   }
-  #syllabus {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-bottom:24px}
-  #syllabus section {display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
-  #syllabus h3 {padding:4px 6px;display:flex;gap:10px;align-items:center}
-  #syllabus h3 span {display:grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--accent);font-size:15px}
-  #syllabus a {display:flex;gap:10px;padding:8px 6px;color:var(--ink);text-decoration:none;font-size:15px;border-radius:7px}
+  .home,body>header,footer {width:min(1260px,93%);margin:auto}
+  .home {display:grid;grid-template-columns:clamp(270px,24vw,318px) minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start}
+  main {width:100%;min-width:0;margin:0}
+  .index {position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 10px 12px}
+  .index h2 {position:sticky;top:0;background:var(--card);margin:0;padding:16px 10px 12px;font-size:19px;border-bottom:1px solid var(--line)}
+  #syllabus details {border:none;border-radius:0;margin:0;border-bottom:1px solid var(--line)}
+  #syllabus details:last-child {border:0}
+  #syllabus summary {padding:13px 8px;font-size:15px;color:var(--ink)}
+  #syllabus details[open] {padding-bottom:8px}
+  #syllabus details[open] summary,#syllabus summary:hover {color:var(--accent)}
+  #syllabus a {display:flex;gap:8px;padding:8px;color:var(--ink);text-decoration:none;font-size:14px;border-radius:7px;scroll-margin-top:64px}
   #syllabus a span {min-width:28px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
-  #syllabus .quiz {margin-top:auto;color:var(--accent);font-weight:600}
-  #syllabus a:hover, #syllabus a:focus-visible {background:var(--soft);text-decoration:underline}
-  #syllabus section:first-child {grid-column:1/-1;background:var(--stage)}
-  @media(min-width:760px) {
-    #syllabus section:first-child {display:grid;grid-template-columns:1fr 1.3fr 1.5fr;align-items:center;gap:12px}
-    #syllabus section:first-child h3 {margin:0}
+  #syllabus .quiz,#syllabus a.recent {color:var(--accent);font-weight:600}
+  #syllabus a:hover,#syllabus a:focus-visible,#syllabus a.recent {background:var(--soft)}
+  #index-button {display:none}
+  .about p {max-width:72ch;margin:0 0 12px}
+  @media(max-width:1050px) {
+    .stage {padding:24px;grid-template-columns:1.8fr 1fr}
+  }
+  @media(max-width:860px) {
+    .home {display:block}
+    .index {position:static;max-height:none;margin-bottom:14px;padding:0 10px}
+    .index h2 {position:static;padding:0;border:0}
+    #index-button {display:flex;justify-content:space-between;align-items:center;width:100%;border:none;background:none;color:var(--ink);font:inherit;padding:12px 6px;cursor:pointer}
+    #index-button::after {content:'+'}
+    #index-button[aria-expanded=true]::after {content:'−'}
+    #index-button[aria-expanded=false] {color:var(--accent)}
+    .index:has([aria-expanded=false]) #syllabus,.index h2>span {display:none}
+    .stage {grid-template-columns:1fr}
+    .stage>svg {max-width:200px}
   }
 </style>
 </head>
@@ -80,6 +98,11 @@
 
 <header><div class="brand"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 13h19v5a9 9 0 0 1-9 9h-1a9 9 0 0 1-9-9Z" fill="var(--soft)"/><path d="M23 14h2a4 4 0 0 1 0 8h-3M4 28h21"/><path stroke="#E8590C" d="M10 9c3-3-3-4 0-7m7 7c3-3-3-4 0-7"/></svg>Learn Kubernetes</div>
 </header>
+<div class="home">
+<aside class="index" aria-label="Course navigation">
+  <h2><span>Course index</span><button type="button" id="index-button" aria-expanded="false" aria-controls="syllabus">Course index</button></h2>
+  <div id="syllabus"></div>
+</aside>
 <main>
   <section class="stage">
     <div>
@@ -108,9 +131,12 @@
       <path d="M288 53v16m-8-8h16M9 105v10m-5-5h10" stroke="#e8590c" stroke-width="3"/>
     </svg>
   </section>
+  <section class="about">
+    <h2>About the course</h2>
+    <p>You’re the engineer behind ChaiGPT. When a server fails, how do you keep chats going? When a release breaks replies, how do you get the working version back?</p>
+    <p>Each lesson starts with a problem like these. Make a prediction, follow the diagram, then try the commands on your own laptop. You can also follow the story and take the quizzes without installing anything.</p>
+  </section>
   <div class="prereq"><b>Prerequisites</b><p>No Kubernetes experience required. Familiarity with <a href="#basics" id="review">servers, the terminal, SSH and Docker</a> helps.</p></div>
-  <h2>Course index</h2>
-  <div id="syllabus"></div>
   <details id="basics">
     <summary>Before we start <small>Optional refresher</small></summary>
     <div class="intro">
@@ -125,6 +151,7 @@
     </div>
   </details>
 </main>
+</div>
 <footer><i>Made with ♥ by Aishanya</i><span>Progress is saved in this browser.</span></footer>
 <script>
   const basics = document.getElementById('basics');
@@ -141,5 +168,29 @@
 <script src="content/module-8.js"></script>
 <script src="content/module-9.js"></script>
 <script src="assets/navigation.js"></script>
+<script>
+  const indexButton = document.getElementById('index-button');
+  indexButton.onclick = () => {
+    indexButton.setAttribute('aria-expanded', String(indexButton.getAttribute('aria-expanded') !== 'true'));
+  };
+  const groups = document.querySelectorAll('#syllabus section');
+  for (const group of groups) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = group.querySelector('h3').textContent.replace(/^(\d+) /, '$1 · ');
+    details.append(summary, ...group.querySelectorAll('a'));
+    group.replaceWith(details);
+  }
+  function showCurrentModule() {
+    const recent = document.querySelector('.resume')?.getAttribute('href') || '1-1.html';
+    for (const link of document.querySelectorAll('#syllabus a')) {
+      const active = link.getAttribute('href') === recent;
+      link.classList.toggle('recent', active && !!document.querySelector('.resume'));
+      if (active) link.closest('details').open = true;
+    }
+  }
+  showCurrentModule();
+  addEventListener('pageshow', showCurrentModule);
+</script>
 </body>
 </html>

@@ -135,6 +135,19 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
     await open('index.html');
     const pages = await evaluate('course.pages');
+    assert.ok(await evaluate('document.querySelector(".about h2").textContent==="About the course"'));
+    assert.ok(await evaluate('document.body.scrollWidth<=innerWidth'));
+    if (width===375) {
+      assert.equal(await evaluate('document.querySelector("#syllabus").offsetWidth'),0);
+      await evaluate('document.querySelector("#index-button").click()');
+    } else {
+      assert.ok(await evaluate('document.querySelector(".index").getBoundingClientRect().right < document.querySelector("main").getBoundingClientRect().left'));
+    }
+    assert.ok(await evaluate('document.querySelector("#syllabus").offsetWidth>0'));
+    assert.equal(await evaluate('document.querySelectorAll("#syllabus details").length'),10);
+    await evaluate('document.querySelector("#syllabus details:last-child summary").click()');
+    assert.ok(await evaluate('document.querySelector("#syllabus details:last-child a.quiz").offsetWidth>0'));
+
     assert.equal(await evaluate('document.querySelectorAll("#syllabus a").length'),pages.length);
     if (width===1440) await evaluate('document.querySelector("#theme").click()');
     let states=0;
@@ -143,6 +156,9 @@ try {
       states+=await evaluate('('+exercise.toString()+')()');
       assert.deepEqual(errors,[]);
     }
+    await open('index.html');
+    assert.equal(await evaluate('document.querySelector(".resume").getAttribute("href")'),pages.at(-1));
+    assert.ok(await evaluate('document.querySelector("#syllabus .recent").closest("details").open'));
     console.log(width+'px: '+pages.length+' pages, '+states+' steps and quiz states');
   }
 } finally {
