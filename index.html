@@ -27,9 +27,9 @@
   h3 {font-size:17px;margin:0 0 4px}
   p,footer,dd {color:var(--muted)}
   a {color:var(--accent);text-underline-offset:3px}
-  .stage {display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:20px;padding:30px 36px;background:radial-gradient(var(--dot) .85px,transparent 1px) center/16px 16px,var(--stage);border:1px solid var(--dot);border-radius:18px}
+  .stage {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;padding:30px 36px;background:radial-gradient(var(--dot) .85px,transparent 1px) center/16px 16px,var(--stage);border:1px solid var(--dot);border-radius:18px}
   .stage p {font-size:17px;max-width:45ch}
-  .stage>svg {width:100%;max-width:320px;justify-self:center;color:var(--wire)}
+  .stage video {display:block;width:100%;min-width:0;aspect-ratio:16/9;border-radius:12px;background:#14213d}
   .label {font-size:14px;color:var(--accent);font-weight:700}
   .start {display:inline-flex;align-items:center;gap:12px;background:#3b5bdb;color:white;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:20px}
   .start:hover {background:#2a47bf}
@@ -50,7 +50,7 @@
   @media(max-width:720px) {
     .stage,dl {grid-template-columns:1fr}
     .stage {padding:20px;gap:10px}
-    .stage>svg {max-width:200px}
+    .stage video {margin-top:10px}
     dl {gap:3px}
     dd {margin-bottom:10px}
     .prereq {display:block}
@@ -103,22 +103,11 @@ nav summary, nav .mod { padding: 6px 8px; border-radius: 7px; font-size: 15px; l
         <a href="labs.html">Set up the hands-on project</a>
       </div>
     </div>
-    <svg viewBox="0 0 320 215" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <ellipse cx="161" cy="185" rx="112" ry="11" fill="var(--dot)" stroke="none"/>
-      <rect x="26" y="13" width="247" height="151" rx="16" fill="var(--card)"/>
-      <path d="M26 43H273"/>
-      <path d="M43 28h1m9 0h1m9 0h1" stroke-width="5"/>
-      <rect x="45" y="56" width="153" height="36" rx="13" fill="var(--soft)" stroke="none"/>
-      <text x="60" y="79" fill="var(--ink)" stroke="none" font-size="15">Can I share this?</text>
-      <path d="M186 101h52q15 0 15 15v25l-13-6h-54q-15 0-15-17t15-17" fill="#3b5bdb" stroke="none"/>
-      <text x="191" y="123" font-size="15" fill="white" stroke="none">Sure!</text>
-      <path d="M69 123h75v11q0 45-37 45t-38-45Z" fill="var(--soft)"/>
-      <path d="M144 130h9a12 12 0 0 1 0 24h-13M57 179h98l-12 8H69Z" fill="var(--card)"/>
-      <ellipse cx="106.5" cy="123" rx="37.5" ry="7" fill="#e59957"/>
-      <path d="M96 111q-5-4 0-10m16 10q-5-4 0-10" stroke="#e8590c" stroke-width="3"/>
-      <path d="M95 145v3m22-3v3m-16 6q5 6 11 0" stroke-width="3"/>
-      <path d="M288 53v16m-8-8h16M9 105v10m-5-5h10" stroke="#e8590c" stroke-width="3"/>
-    </svg>
+    <video controls playsinline preload="none" poster="assets/course-preview.webp"
+           aria-label="15-second course preview. Deploy a Pod, scale to five, debug an outage and test your skills.">
+      <source src="assets/course-preview.mp4" type="video/mp4">
+      <a href="assets/course-preview.mp4">Watch the 15-second course preview</a>
+    </video>
   </section>
   <section class="about">
     <h2>About the course</h2>
