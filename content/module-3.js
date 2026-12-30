@@ -258,7 +258,7 @@ course.modules[3] = {
             "One successful run needed",
             "Stop after success"
           ],
-          "note": "Practice YAML · fictional scripts.",
+          "note": "Practice YAML · local sample data.",
           "source": "import.yaml · top",
           "parts": []
         },

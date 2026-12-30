@@ -124,7 +124,7 @@
             <section>Pod · chaigpt<div>app writes /logs/chat.log</div>↓<div class="folder">Volume · logs<br>chat.log</div>↓<div>log-shipper reads /logs/chat.log</div></section>
             <p>Place <code>- name: log-shipper</code> at the same indentation as <code>- name: app</code>. Both are regular containers. The shipper keeps running beside the app, a pattern called a <b>sidecar</b>.<br class="pause">The shipper mounts <code>logs</code> at <code>/logs</code> too. It reads each new line in <code>chat.log</code> and sends it to the log server. Either container can start first, so our shipper waits if the file doesn’t exist yet.<br class="pause">What if you changed only the shipper’s volume name to <code>model</code>? Its <code>/logs</code> would contain <code>weights.bin</code> instead.</p>
           </div>
-          <div class="need" data-t="Start the new practice Pod" data-source="Example terminal · fictional images">
+          <div class="need" data-t="Start the new practice Pod" data-source="Example terminal · production model">
             <code>kubectl apply -f v3.yaml</code><pre>pod/chaigpt created
 
 kubectl get pod chaigpt

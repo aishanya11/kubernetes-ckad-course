@@ -59,7 +59,7 @@ course.modules[9] = {
         },
         {
           "title": "Try the task before opening My Kit",
-          "body": "Use the public `nginx:stable-alpine` web server in place of our fictional app. In a new local folder, write `tea.yaml`. Start with the Deployment you learned in 3.2. Set the Deployment name and namespace under `metadata`. Give the selector and Pod template the same label. The next panel covers the check.",
+          "body": "Use the public `nginx:stable-alpine` web server in place of ChaiGPT so you can complete the workshop without building images. In a new local folder, write `tea.yaml`. Start with the Deployment you learned in 3.2. Set the Deployment name and namespace under `metadata`. Give the selector and Pod template the same label. The next panel covers the check.",
           "source": "Practice task · Deployment",
           "code": "Name       tea\nNamespace  chai-workshop\nReplicas   2\nLabel      app=tea\nReady if   GET / on port 80 succeeds",
           "output": "",

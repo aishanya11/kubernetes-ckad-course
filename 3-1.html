@@ -113,7 +113,7 @@ spec:
           <div class="need" data-t="Recreate the live setup for practice" data-source="Practice terminal · example">
             <code>kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5</code><pre>deployment.apps/chaigpt created</pre>
             <section>Practice cluster<div class="fleet"><span>v2</span><span>v2</span><span>v2</span><span>v2</span><span>v2</span></div><small>One Deployment · five Pods</small></section>
-            <p>Use a fresh practice cluster with the same fictional v2 image. <code>kubectl create</code> asks Kubernetes to make an object now. <code>deployment</code> is the type and <code>chaigpt</code> is its name. <code>--image</code> picks the app version and <code>--replicas=5</code> sets the target. This is a shortcut for the setup in 1.3. Skip it if you already applied <code>app.yaml</code> here. The response confirms creation. Pods may still be starting.</p>
+            <p>Use a fresh practice cluster with the same v2 image from the <a href="labs.html#m0">local build</a>. <code>kubectl create</code> asks Kubernetes to make an object now. <code>deployment</code> is the type and <code>chaigpt</code> is its name. <code>--image</code> picks the app version and <code>--replicas=5</code> sets the target. This is a shortcut for the setup in 1.3. Skip it if you already applied <code>app.yaml</code> here. The response confirms creation. Pods may still be starting.</p>
           </div>
           <div class="need" data-t="Stop when the beta chats are imported" data-source="Practice terminal · example">
             <code>kubectl create job import-chats --image=chaigpt-tools:v1 -- python import.py</code><pre>job.batch/import-chats created</pre>

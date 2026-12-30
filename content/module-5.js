@@ -14,7 +14,7 @@ course.modules[5] = {
       "steps": [
         {
           "title": "Find where the app reads the greeting",
-          "body": "The fictional v3 app already reads a setting named `GREETING` at startup. This is an environment variable, a named value the program receives when it starts. Without one, v3 says “Hello.” Kubernetes can supply a value but the app must know how to use it. Continue in the isolated `chat` namespace from Module 4.",
+          "body": "The v3 app already reads a setting named `GREETING` at startup. This is an environment variable, a named value the program receives when it starts. Without one, v3 says “Hello.” Kubernetes can supply a value but the app must know how to use it. Continue in the isolated `chat` namespace from Module 4.",
           "source": "v3 startup behavior",
           "code": "GREETING absent  → Hello\nGREETING supplied → use those words",
           "output": "",

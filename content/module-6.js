@@ -28,7 +28,7 @@ course.modules[6] = {
         },
         {
           "title": "Find the Pods behind the name",
-          "body": "Give a group of Pods one stable address. The object that provides it is a `Service`. How can it find new Pods? In our practice cluster, `get pods` lists Pods, `--show-labels` prints their tags and `-n chat` selects the namespace from Module 5. Both fictional v3 copies carry `app=chaigpt`. The preview helper has a different label.",
+          "body": "Give a group of Pods one stable address. The object that provides it is a `Service`. How can it find new Pods? In our practice cluster, `get pods` lists Pods, `--show-labels` prints their tags and `-n chat` selects the namespace from Module 5. Both v3 copies carry `app=chaigpt`. The preview helper has a different label.",
           "source": "Practice terminal · selected columns",
           "code": "kubectl get pods --show-labels -n chat",
           "output": "NAME         LABELS\nchaigpt-a    app=chaigpt\nchaigpt-b    app=chaigpt\npreview      app=preview",

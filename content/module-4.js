@@ -14,7 +14,7 @@ course.modules[4] = {
       "steps": [
         {
           "title": "Keep one seat free for the first download",
-          "body": "A rollout replaces Pods made from an old recipe with Pods made from a new one. Each new v3 Pod needs time to download its model. If all five v2 Pods stop first, who answers incoming chats? Let’s keep five serving and start one extra Pod. This walkthrough uses fictional images and sample outputs. Read along without running anything.",
+          "body": "A rollout replaces Pods made from an old recipe with Pods made from a new one. Each new v3 Pod needs time to download its model. If all five v2 Pods stop first, who answers incoming chats? Let’s keep five serving and start one extra Pod. In the local lab, the setup container copies a small model, so you might see the rollout finish much faster.",
           "source": "Rehearsal plan",
           "code": "Before    v2 v2 v2 v2 v2\nDuring    v2 v2 v2 v2 v2  + v3\nAfter     v3 v3 v3 v3 v3",
           "output": "",

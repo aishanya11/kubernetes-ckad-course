@@ -399,7 +399,7 @@ course.modules[8] = {
       "steps": [
         {
           "title": "Test the fix away from live traffic",
-          "body": "My Kit has a standalone Pod named `warmup-test`. Its fictional test image includes a model and three HTTP paths built into the app. Without the `app=chaigpt` label, the Service won’t route live traffic to it. A probe is an optional check the node’s kubelet makes on a container.",
+          "body": "My Kit has a standalone Pod named `warmup-test`. Its local test image includes a model and three HTTP paths built into the app. Without the `app=chaigpt` label, the Service won’t route live traffic to it. A probe is an optional check the node’s kubelet makes on a container.",
           "source": "warmup-test.yaml · excerpt",
           "code": "metadata:\n  name: warmup-test\n  namespace: chat\nspec:\n  containers:\n  - name: app\n    image: chaigpt:v3-fixed",
           "output": "",

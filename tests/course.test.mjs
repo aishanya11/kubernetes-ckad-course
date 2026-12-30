@@ -13,11 +13,11 @@ for (const file of scripts) runInNewContext(read(file),context,{filename:file});
 const {course} = context;
 
 test('Every route, script and stylesheet exists and every page loads the catalog', () => {
-  const pages = ['index.html', ...course.pages];
+  const pages = ['index.html', 'labs.html', ...course.pages];
   assert.deepEqual(readdirSync(root).filter(f=>f.endsWith('.html')).sort(),pages.sort());
   for (const page of pages) {
     const html = read(page);
-    for (const script of scripts) assert.ok(html.includes('src="'+script+'"'),page+' misses '+script);
+    if (page !== 'labs.html') for (const script of scripts) assert.ok(html.includes('src="'+script+'"'),page+' misses '+script);
     for (const [,link] of html.matchAll(/(?:href|src)="([\w./-]+)"/g)) {
       assert.ok(existsSync(new URL(link,root)),page+' → '+link);
     }

@@ -32,13 +32,10 @@
   .start {display:inline-flex;align-items:center;gap:12px;background:#3b5bdb;color:white;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:20px}
   .start:hover {background:#2a47bf}
   .prereq {margin:17px 0 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-  .steps {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;list-style:none;padding:0;margin:0}
-  .steps li,details {background:var(--card);border:1px solid var(--line);border-radius:13px}
-  .steps li {padding:16px;display:grid;grid-template-columns:25px 1fr;gap:10px;align-items:start}
-  .steps span {background:var(--soft);color:var(--accent);border-radius:50%;text-align:center;font-weight:700}
-  .steps p {font-size:15px}
-  .tools {margin-top:14px;font-size:15px}
-  details {margin-top:22px;overflow:hidden}
+  .actions {display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:20px}
+  .actions a {font-weight:700;margin-top:0}
+  .actions:has(.resume) .start:not(.resume) {display:none}
+  details {background:var(--card);border:1px solid var(--line);border-radius:13px;margin-top:22px;overflow:hidden}
   summary {cursor:pointer;padding:15px 18px;font-weight:700;color:var(--accent)}
   summary small {font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
   summary:focus-visible {outline-offset:-4px}
@@ -49,26 +46,28 @@
   code {font:14px ui-monospace,monospace;color:var(--accent)}
   footer {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0 32px;font-size:14px}
   @media(max-width:720px) {
-    .steps,.stage,dl {grid-template-columns:1fr}
+    .stage,dl {grid-template-columns:1fr}
     .stage {padding:20px;gap:10px}
     .stage>svg {max-width:200px}
-    .steps li {padding:12px}
     dl {gap:3px}
     dd {margin-bottom:10px}
     .prereq {display:block}
     .prereq b {display:block}
     #theme {position:absolute}
   }
-#syllabus {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;margin-bottom:24px;align-items:start}
-#syllabus details {margin:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
-#syllabus summary {padding:4px;font-weight:700;cursor:pointer}
-#syllabus a {display:block;padding:6px 2px;color:var(--accent)}
-.resume {margin:0 10px 10px 0;white-space:normal}
-.practice {margin-top:20px;padding:16px 20px;border:1px solid var(--line);background:var(--card);border-radius:14px}
-.practice h2 {margin:0 0 6px}
-.practice p+p {margin-top:8px}
-.practice div {display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:10px}
-.practice a {font-weight:700}
+  #syllabus {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-bottom:24px}
+  #syllabus section {display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+  #syllabus h3 {padding:4px 6px;display:flex;gap:10px;align-items:center}
+  #syllabus h3 span {display:grid;place-items:center;min-width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--accent);font-size:15px}
+  #syllabus a {display:flex;gap:10px;padding:8px 6px;color:var(--ink);text-decoration:none;font-size:15px;border-radius:7px}
+  #syllabus a span {min-width:28px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+  #syllabus .quiz {margin-top:auto;color:var(--accent);font-weight:600}
+  #syllabus a:hover, #syllabus a:focus-visible {background:var(--soft);text-decoration:underline}
+  #syllabus section:first-child {grid-column:1/-1;background:var(--stage)}
+  @media(min-width:760px) {
+    #syllabus section:first-child {display:grid;grid-template-columns:1fr 1.3fr 1.5fr;align-items:center;gap:12px}
+    #syllabus section:first-child h3 {margin:0}
+  }
 </style>
 </head>
 <body>
@@ -86,8 +85,11 @@
     <div>
       <div class="label">Kubernetes foundations · CKAD prep</div>
       <h1>Meet ChaiGPT.</h1>
-      <p>You built ChaiGPT for a few friends. One of them just shared the link. How will you keep your AI chat app running when a few friends turn into thousands of users? You’re the only engineer on call.</p>
-      <a class="start" href="1-1.html">Start lesson 1.1 <span aria-hidden="true">→</span></a>
+      <p>You built a chat app for a few friends. One of them just shared the link. Now thousands of people want to chat. Can you keep ChaiGPT online?</p>
+      <div class="actions">
+        <a class="start" href="1-1.html">Start lesson 1.1 <span aria-hidden="true">→</span></a>
+        <a href="labs.html">Run ChaiGPT locally</a>
+      </div>
     </div>
     <svg viewBox="0 0 320 215" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <ellipse cx="161" cy="185" rx="112" ry="11" fill="var(--dot)" stroke="none"/>
@@ -106,21 +108,8 @@
       <path d="M288 53v16m-8-8h16M9 105v10m-5-5h10" stroke="#e8590c" stroke-width="3"/>
     </svg>
   </section>
-  <div class="prereq"><b>Prerequisites</b><p>No Kubernetes experience required. You should be familiar with <a href="#basics" id="review">servers, the terminal, SSH, Docker images and containers</a>. <a href="0-1.html">Set up an optional local lab</a>.</p></div>
-  <h2>How each module works</h2>
-  <ol class="steps">
-    <li><span>1</span><div><h3>Make a call</h3><p>Something goes wrong at ChaiGPT. Write a first guess in at least 10 characters to unlock the answer.</p></div></li>
-    <li><span>2</span><div><h3>Follow the diagram</h3><p>Use the numbered steps or arrow keys. The ★ connects what you did to Kubernetes terms.</p></div></li>
-    <li><span>3</span><div><h3>End with a quiz</h3><p>After the lessons, open Quick check. Answer three questions, read the explanations and select ★ for your score.</p></div></li>
-  </ol>
-  <p class="tools"><b>My kit</b> collects commands and files. <b>Journey</b> tracks ChaiGPT’s growth. </p>
-  <section class="practice">
-    <h2>Which commands can I run?</h2>
-    <p><b>Walkthroughs</b> use real Kubernetes commands with a fictional app. The image <code>chaigpt:v3</code> isn’t published. Follow the diagrams and sample output without running those commands.</p>
-    <p><b>Hands-on labs</b> use public images you can run on your computer. Start with Setup, then use that cluster for the other two labs.</p>
-    <div><a href="0-1.html">0 · Set up Minikube</a> <a href="7-2.html">7.2–7.3 · Keep a file</a> <a href="9-1.html">9 · Fix a Service</a></div>
-  </section>
-  <h2>Course map</h2>
+  <div class="prereq"><b>Prerequisites</b><p>No Kubernetes experience required. Familiarity with <a href="#basics" id="review">servers, the terminal, SSH and Docker</a> helps.</p></div>
+  <h2>Course index</h2>
   <div id="syllabus"></div>
   <details id="basics">
     <summary>Before we start <small>Optional refresher</small></summary>
@@ -128,7 +117,7 @@
       <dl>
         <dt>Server</dt><dd>A computer that handles requests. When a friend sends a chat, a server runs ChaiGPT to generate a reply.</dd>
         <dt>Terminal and SSH</dt><dd>A terminal is where you type commands. SSH lets you connect securely to another machine and run commands there.</dd>
-        <dt>Docker image</dt><dd>A package containing your app and what it needs to run. In <code>chaigpt:v1</code>, <code>v1</code> is the label for the first version.</dd>
+        <dt>Docker image</dt><dd>A package containing your app and what it needs to run. In <code>chaigpt:v2</code>, <code>v2</code> is the tag that identifies the version.</dd>
         <dt>Container</dt><dd>Docker uses the image to start a container, an isolated place where the app runs. Each time you use <code>docker run</code> with that image, you start another copy.</dd>
         <dt>Scaling</dt><dd>Imagine one copy can handle 20 chats at once. With enough resources, five copies sharing the work can handle 100. How do you get chats to all five?</dd>
       </dl>

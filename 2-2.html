@@ -165,7 +165,7 @@ document.onclick = e => { if (!$('tip').contains(e.target)) $('tip').hidden = tr
 const all = [...document.querySelectorAll('#data .need')], N = all.length;
 function draw(n) {
   const step = all[n - 1];
-  $('source').textContent = n === N ? 'Practice recap' : n === 1 ? 'Example · fictional image' : 'Example terminal';
+  $('source').textContent = n === N ? 'Practice recap' : n === 1 ? 'Example · local v2 image' : 'Example terminal';
   $('command').textContent = step.querySelector('code').textContent;
   $('result').textContent = step.querySelector('pre').textContent;
   $('resource').innerHTML = step.querySelector('section').innerHTML;
