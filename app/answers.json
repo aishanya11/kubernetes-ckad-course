@@ -1,0 +1,20 @@
+[
+  ["hi hello hey namaste how are you", "Namaste! I can help you brew chai, remember a tea order in v3, or explain a Kubernetes concept. What sounds good?"],
+  ["brew recipe make masala chai spicy tea", "For one cup, simmer crushed cardamom, ginger and a pinch of cinnamon in ½ cup of water for 3 minutes. Add a teaspoon of black tea and ½ cup of milk. Bring it back to a gentle boil, strain and sweeten to taste."],
+  ["green tea steep brew bitter", "Use water just below a simmer, around 80 °C. Steep one teaspoon of green tea for 2 minutes, then strain. Try a shorter steep if it tastes bitter."],
+  ["ginger adrak chai recipe", "Crush a little fresh ginger and simmer it in ½ cup of water for 3 minutes. Add a teaspoon of black tea and ½ cup of milk. Simmer for another minute, then strain."],
+  ["tea recommend suggest drink caffeine free decaf", "Try a caffeine-free infusion. Simmer mint leaves and two crushed cardamom pods for five minutes. Strain and finish with a squeeze of lemon."],
+  ["kubernetes k8s cluster", "Kubernetes manages containers across machines called nodes. Together, the nodes and the control plane that coordinates them form a cluster."],
+  ["docker container image", "An image packages the app and its dependencies. A container is a running instance. For example, the chaigpt:v2 image includes this chat app and its small search model."],
+  ["pod pods", "A Pod is the smallest unit Kubernetes schedules. It can hold several containers that share a network and mounted volumes. ChaiGPT and its log shipper can run in one Pod."],
+  ["init container download", "An init container runs before the app. Our get-model container copies the model into a shared volume and checks it. Only then can ChaiGPT v3 start."],
+  ["logs log sidecar shipper", "ChaiGPT writes one event per message to /logs/chat.log. The shipper in the same Pod reads that file through a shared volume and prints each event."],
+  ["deployment deployments replicas replicaset replicasets scaling scale", "A Deployment manages a ReplicaSet that maintains the requested number of Pods. Delete one of five Pods and the ReplicaSet creates a replacement."],
+  ["job cronjob jobs", "A Job runs work to completion, like importing chats. A CronJob creates Jobs on a schedule, like cleaning up old records every night."],
+  ["rollout rollback undo release", "When you change a Deployment’s Pod template, Kubernetes rolls out replacement Pods. Test a real chat before you trust the release. A ready Pod can still give a bad answer."],
+  ["secret secrets configmap configmaps greeting", "A ConfigMap holds ordinary settings like the greeting. A Secret can supply the preview code. When either is injected as an environment variable, existing containers need replacing to pick up changes."],
+  ["service services networking endpoint", "A Service gives clients a stable address even when Pods change. Its selector chooses the Pods and its targetPort points at the app’s listening port, 8080 here."],
+  ["volume volumes storage persistent pvc emptydir", "An emptyDir lasts for the Pod’s lifetime. To keep files through Pod replacement, mount storage using a PersistentVolumeClaim and reuse that claim in the replacement Pod."],
+  ["health probes readiness liveness startup", "A startup probe gives a slow app time to start. Readiness decides whether to send traffic to it. Repeated liveness failures trigger a container restart under the usual restart policy."],
+  ["thanks thank you", "Anytime! I’ll put the kettle back on."]
+]

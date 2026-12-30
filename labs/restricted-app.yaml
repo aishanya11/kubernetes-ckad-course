@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaigpt
+spec:
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: chaigpt
+  template:
+    metadata:
+      labels:
+        app: chaigpt
+    spec:
+      serviceAccountName: chat-runner
+      automountServiceAccountToken: false
+      initContainers:
+      - name: get-model
+        image: get-model:v1
+        volumeMounts:
+        - name: model
+          mountPath: /model
+      containers:
+      - name: app
+        image: chaigpt:v3
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
+        env:
+        - name: GREETING
+          valueFrom:
+            configMapKeyRef:
+              name: chat-settings
+              key: greeting
+        - name: INVITE_CODE
+          valueFrom:
+            secretKeyRef:
+              name: chat-access
+              key: invite
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          periodSeconds: 5
+        volumeMounts:
+        - name: model
+          mountPath: /model
+        - name: logs
+          mountPath: /logs
+      - name: log-shipper
+        image: log-shipper:v1
+        volumeMounts:
+        - name: logs
+          mountPath: /logs
+      volumes:
+      - name: model
+        emptyDir: {}
+      - name: logs
+        emptyDir: {}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChaiGPT · Local chat</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--tea:#ffbf83;--edge:#393533;--muted:#bcb3ab}
+body{margin:0;background:#141313;color:#fff8ed;font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:0 clamp(16px,4vw,32px)}
+header,.row{display:flex;align-items:center;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+svg{color:var(--tea)}
+h1{margin:0;font-size:21px;letter-spacing:-.5px}
+small,#pod,footer{font-size:13px;color:var(--muted)}
+#version{color:var(--tea);font:14px monospace}
+#pod{overflow-wrap:anywhere}
+button,input{font:inherit;border-radius:12px;padding:10px 14px;border:1px solid var(--edge);background:transparent;color:inherit}
+input{min-width:0;flex:1;background:#211f1e}
+button{cursor:pointer;font-size:14px}
+button:hover{border-color:var(--tea)}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid var(--tea);outline-offset:3px}
+#clear{margin-left:auto}
+#messages{flex:1;padding:28px 0;overflow-wrap:anywhere}
+#messages p{max-width:88%;width:fit-content;margin:0 0 18px;padding:12px 17px;border-radius:18px 18px 18px 4px;background:#252423}
+#messages .user{margin-left:auto;background:#523b2a;border-radius:18px 18px 4px 18px}
+#messages .warning{color:var(--tea)}
+form{position:sticky;bottom:0;padding:14px 0;background:#141313}
+#suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+#suggestions button{color:var(--tea);border-radius:24px;padding:7px 12px}
+#invite{width:100%;margin-bottom:12px}
+#send{background:var(--tea);color:#21150d;font-weight:700;padding:12px 20px}
+footer{padding-top:12px}
+</style>
+<main>
+  <header>
+    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+      <path d="M4 14h22v5a11 11 0 0 1-22 0zM26 15h2a5 5 0 0 1 0 10h-3M10 10c-4-4 3-5 0-8m7 8c-4-4 3-5 0-8M4 33h23"/>
+    </svg>
+    <div><h1>ChaiGPT <span id="version"></span></h1><div id="pod">Connecting…</div></div>
+    <button id="clear">New chat</button>
+  </header>
+  <section id="messages" role="log" aria-label="Chat history"></section>
+  <form>
+    <div id="suggestions">
+      <button type="button">What is a Pod?</button>
+      <button type="button">I ordered masala chai.</button>
+      <button type="button">What did I order?</button>
+    </div>
+    <input type="password" id="invite" hidden placeholder="Preview invite code" aria-label="Preview invite code" autocomplete="off">
+    <div class="row">
+      <input id="message" aria-label="Message" placeholder="Ask about chai or Kubernetes…" required maxlength="500" autocomplete="off">
+      <button id="send" disabled>Send</button>
+    </div>
+    <footer>Small offline search model · Chat stays in this tab until you refresh. Use sample data.</footer>
+  </form>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const form = document.querySelector('form');
+const message = byId('message'), invite = byId('invite'), send = byId('send');
+const turns = [];
+function add(text, kind = '') {
+  const line = document.createElement('p');
+  line.className = kind;
+  line.textContent = text;
+  byId('messages').append(line);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+function showInfo(info) {
+  byId('version').textContent = info.version;
+  byId('pod').textContent = info.pod;
+  invite.required = info.requiresInvite;
+  invite.hidden = !invite.required;
+}
+byId('clear').onclick = () => location.reload();
+for (const button of document.querySelectorAll('#suggestions button')) {
+  button.onclick = () => {
+    if (send.disabled) return;
+    message.value = button.textContent;
+    form.requestSubmit();
+  };
+}
+fetch('/chat/api/info').then(r => r.json()).then(info => {
+  showInfo(info);
+  add(info.greeting);
+  send.disabled = false;
+}).catch(() => add('Unable to connect. Check your port-forward and refresh.', 'warning'));
+form.onsubmit = async event => {
+  event.preventDefault();
+  const text = message.value.trim();
+  if (!text || send.disabled) return;
+  send.disabled = true;
+  add(text, 'user');
+  message.value = '';
+  try {
+    const response = await fetch('/chat/api/chat', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message:text, history:turns.slice(-12), invite:invite.value})
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      add(result.error, 'warning');
+      message.value = text;
+      if (response.status === 403) {
+        invite.hidden = false;
+        invite.required = true;
+        invite.focus();
+      }
+      return;
+    }
+    showInfo(result);
+    turns.push(text);
+    if (result.reply) add(result.reply);
+    else add('Empty reply · The server returned HTTP 200 with no answer.', 'warning');
+    message.focus();
+  } catch {
+    add('Lost connection. Check your port-forward and try again.', 'warning');
+    message.value = text;
+  } finally {
+    send.disabled = false;
+  }
+};
+</script>
+</html>

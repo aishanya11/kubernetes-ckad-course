@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaigpt
+spec:
+  replicas: 5
+  selector:              # choose Pods by label
+    matchLabels:         # must match the template labels
+      app: chaigpt
+  template:              # recipe for each Pod
+    metadata:
+      labels:
+        app: chaigpt
+    spec:
+      containers:
+        - name: chaigpt
+          image: chaigpt:v2
+          resources:
+            requests:
+              memory: 64Mi

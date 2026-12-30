@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaigpt
+spec:
+  replicas: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: chaigpt
+  template:
+    metadata:
+      labels:
+        app: chaigpt
+    spec:
+      initContainers:
+      - name: get-model
+        image: get-model:v1
+        volumeMounts:
+        - name: model
+          mountPath: /model
+      containers:
+      - name: app
+        image: chaigpt:v3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          periodSeconds: 5
+        volumeMounts:
+        - name: model
+          mountPath: /model
+        - name: logs
+          mountPath: /logs
+      - name: log-shipper
+        image: log-shipper:v1
+        volumeMounts:
+        - name: logs
+          mountPath: /logs
+      volumes:
+      - name: model
+        emptyDir: {}
+      - name: logs
+        emptyDir: {}

@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: chaigpt
+spec:
+  initContainers:
+  - name: get-model
+    image: get-model:v1
+    volumeMounts:
+    - name: model
+      mountPath: /model
+  containers:
+  - name: app
+    image: chaigpt:v3
+    volumeMounts:
+    - name: model
+      mountPath: /model
+  volumes:
+  - name: model
+    emptyDir: {}

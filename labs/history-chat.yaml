@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: history-chat
+spec:
+  securityContext:
+    fsGroup: 10001
+  containers:
+  - name: app
+    image: chaigpt:v2
+    volumeMounts:
+    - name: history
+      mountPath: /data
+  volumes:
+  - name: history
+    persistentVolumeClaim:
+      claimName: chat-history
