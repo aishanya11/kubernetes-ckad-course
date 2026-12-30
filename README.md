@@ -34,7 +34,7 @@ No sign-in, package install or build step is needed to read the course. The them
 ## Practice safely
 
 - ChaiGPT images, example outputs and incidents are fictional. The walkthroughs explain how to read commands. No commands run from the browser.
-- Setup and Module 9 use public container images in your own disposable lab. The storage exercise in Module 7 also requires a compatible StorageClass. Check local prerequisites in the lesson.
+- Look for **Hands-on lab** on [Setup](0-1.html), [7.2–7.3](7-2.html) and [Module 9](9-1.html). They use public images. Download the five complete files from My Kit → YAML as you reach the exercises. Use a disposable Minikube profile with a default StorageClass.
 - Check the active context and namespace before writing anything. Use disposable data, keep secrets out of your files and follow the cleanup steps in 9.3 and 0.2. Never run the deletion exercises against a shared cluster.
 - The official references in the wrap-ups explain the Kubernetes behavior behind each example.
 

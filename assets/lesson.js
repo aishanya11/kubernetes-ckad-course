@@ -13,7 +13,7 @@
   const title = quiz ? 'Quick check' : lesson.title;
   document.title = (quiz ? 'Module '+number : id) + ' · ' + title;
   $('title').textContent = title;
-  $('crumb').textContent = number+' · '+module.title;
+  $('crumb').prepend(number+' · '+module.title);
   $('hook').innerHTML = inline(lesson.hook);
   $('tip').innerHTML = '<b>CKAD buddy says…</b><br>'+inline(lesson.tip || 'Read the evidence in the diagram. Choose one answer per incident, then select ★ for your score.');
   function tip(open) {

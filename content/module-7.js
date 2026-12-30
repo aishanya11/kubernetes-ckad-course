@@ -105,27 +105,28 @@ course.modules[7] = {
     },
     {
       "title": "Ask for a disk",
-      "hook": "The test writer needs one small disk. You don’t know which worker it will land on. Let the cluster pick storage that the worker can actually use.",
+      "hook": "Can a saved chat survive a new Pod? Use the local cluster from Setup and a tiny test file. Keep the cluster running through 7.3.",
       "tip": "Pending can be expected before the first Pod uses a claim. Check the StorageClass binding mode, then read the claim’s events before changing the request.",
       "docs": [
         "https://kubernetes.io/docs/concepts/storage/storage-classes/",
         "https://kubernetes.io/docs/concepts/storage/dynamic-provisioning/",
         "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
-        "https://kubernetes.io/docs/concepts/storage/volumes/"
+        "https://kubernetes.io/docs/concepts/storage/volumes/",
+        "https://minikube.sigs.k8s.io/docs/handbook/persistent_volumes/"
       ],
       "steps": [
         {
           "title": "Check what the lab offers",
-          "body": "Use only the disposable local cluster named `chaigpt-lab` from Setup. Check `kubectl config current-context` against Setup before making changes. Stop if it differs. A `StorageClass` describes a kind of storage and how to provide it. `get storageclass` lists your choices. Replace the example `lab-disk` with your lab’s actual class. If none is available or costs are possible, follow on screen.",
+          "body": "In your lab terminal, check that `kubectl config current-context` prints `chaigpt-lab`. Use the default namespace. A StorageClass tells Kubernetes how to provide storage. On our Minikube cluster, `standard (default)` means a claim can use standard without naming it. `Immediate` means the claim can get storage before a Pod exists.",
           "source": "Practice terminal · selected columns",
           "code": "kubectl get storageclass",
-          "output": "NAME       VOLUMEBINDINGMODE\nlab-disk   WaitForFirstConsumer",
+          "output": "NAME                 VOLUMEBINDINGMODE\nstandard (default)   Immediate",
           "flow": [
-            "StorageClass",
-            "lab-disk",
-            "Wait for Pod"
+            "Minikube",
+            "standard · default",
+            "Immediate"
           ],
-          "note": "Use the default namespace of your disposable chaigpt-lab profile for both storage lessons. Check that history-lab and chat-history are unused.",
+          "note": "Stop if the context differs or there is no default class. Check the lab names are unused before creating anything.",
           "parts": [
             [
               "get storageclass",
@@ -139,23 +140,23 @@ course.modules[7] = {
         },
         {
           "title": "Name the request",
-          "body": "Create `history-claim.yaml`. A `PersistentVolumeClaim` requests storage. This one is named `chat-history`. Under `spec`, replace `lab-disk` with a class you actually have. If your class is marked (default), you can omit the entire `storageClassName` line. A provisioner can create a new volume to meet the request. This is called dynamic provisioning.",
+          "body": "Open My Kit → YAML and save the complete `history-claim.yaml` as plain text in an empty practice folder. Open a terminal in that folder. A PersistentVolumeClaim (PVC) requests storage. This one is named `chat-history`. We leave out `storageClassName` to use the default class. Its provisioner is the program that creates storage for the claim.",
           "source": "history-claim.yaml · first half",
-          "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: chat-history\nspec:\n  storageClassName: lab-disk",
+          "code": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: chat-history",
           "output": "",
           "flow": [
             "chat-history",
-            "lab-disk",
+            "Default class",
             "Provisioner"
           ],
-          "note": "A claim can also pair with a suitable existing volume.",
+          "note": "The name of the file and the name of the claim are different.",
           "parts": []
         },
         {
           "title": "How much storage, and who writes?",
-          "body": "Continue inside `spec`, lining up `accessModes` and `resources` with `storageClassName`. The dash adds one requested mode. `ReadWriteOnce` allows read-write mounting on one node at a time. Several Pods on that same node may still use it. Under `resources.requests`, `storage: 1Gi` asks for at least one gibibyte, or 1,024 MiB.",
+          "body": "Under `spec`, align `accessModes` and `resources`. The dash adds one requested mode. `ReadWriteOnce` allows read-write mounting on one node at a time. Several Pods on that same node may still use it. Under `resources.requests`, `storage: 1Gi` asks for at least one gibibyte, or 1,024 MiB.",
           "source": "history-claim.yaml · second half",
-          "code": "  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi",
+          "code": "spec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi",
           "output": "",
           "flow": [
             "1 GiB requested",
@@ -167,7 +168,7 @@ course.modules[7] = {
         },
         {
           "title": "Submit the claim by itself",
-          "body": "Confirm the context is `chaigpt-lab` and the namespace is `default`. Use the file in My Kit with the class change from step 2. `apply` submits the request and `-f` names its file. Creation confirms that the claim exists. Has it been paired with storage yet?",
+          "body": "Confirm the context is `chaigpt-lab` and the namespace is `default`. Use the file in My Kit exactly as saved in step 2. `apply` submits the request and `-f` names its file. Creation confirms that the claim exists. Has it been paired with storage yet?",
           "source": "Practice terminal",
           "code": "kubectl apply -f history-claim.yaml",
           "output": "persistentvolumeclaim/chat-history created",
@@ -176,7 +177,7 @@ course.modules[7] = {
             "API server",
             "Claim created"
           ],
-          "note": "Replace lab-disk first. Immediate binding is normal with some default classes.",
+          "note": "If the file cannot be found, check that your terminal is in the folder containing history-claim.yaml.",
           "parts": [
             [
               "apply",
@@ -189,17 +190,17 @@ course.modules[7] = {
           ]
         },
         {
-          "title": "The claim says Pending. Is it broken?",
-          "body": "`pvc` is short for `PersistentVolumeClaim`. `get pvc chat-history` reads this request. `Pending` means it hasn’t bound to a volume yet. Remember `WaitForFirstConsumer`? The first consumer is a Pod that uses the claim. Waiting lets Kubernetes consider where the Pod can run before choosing storage. An immediate class might already show `Bound`.",
+          "title": "Has Kubernetes already assigned storage?",
+          "body": "`pvc` is short for PersistentVolumeClaim. Look for `Bound`. On our cluster it appeared before we created a Pod. If you see `Pending`, check the class from step 1. With `Immediate`, check again after a few seconds. With `WaitForFirstConsumer`, Kubernetes waits for a Pod to use the claim so it can choose storage that works on the right node.",
           "source": "Practice terminal · excerpt",
           "code": "kubectl get pvc chat-history",
-          "output": "NAME           STATUS    VOLUME\nchat-history   Pending",
+          "output": "NAME           STATUS   STORAGECLASS\nchat-history   Bound    standard",
           "flow": [
-            "Claim exists",
-            "No Pod yet",
-            "Waiting"
+            "Claim created",
+            "Volume assigned",
+            "Bound"
           ],
-          "note": "If it stays Pending after the Pod appears, inspect the claim’s events.",
+          "note": "A different class may wait for the first Pod. Check Events in step 8 if binding stalls.",
           "parts": [
             [
               "get pvc",
@@ -231,13 +232,13 @@ course.modules[7] = {
         },
         {
           "title": "Give the scheduler a consumer",
-          "body": "Save the complete Pod file from My Kit. Run `apply -f history-pod.yaml` in the same namespace as the claim. The scheduler can now consider the writer’s placement. The provisioner supplies storage, the claim binds, and the node can mount the volume before it starts the container. That can take time.",
+          "body": "Save `history-pod.yaml` from My Kit alongside the claim file. Run the command in that same folder. The Pod asks for `chat-history` by name, so both objects must be in the same namespace. Once the claim is bound, the node mounts its storage before starting the container.",
           "source": "Practice terminal",
           "code": "kubectl apply -f history-pod.yaml",
           "output": "pod/history-lab created",
           "flow": [
             "Pod submitted",
-            "Claim binds",
+            "Claim found",
             "Disk mounted"
           ],
           "note": "The response says the Pod was created. Next, verify the disk and the writer.",
@@ -263,7 +264,7 @@ course.modules[7] = {
             "Bound",
             "pvc-82ae"
           ],
-          "note": "RWO abbreviates ReadWriteOnce. Your generated volume name will differ.",
+          "note": "Check that Used By names history-lab. Your volume ID will be different.",
           "parts": [
             [
               "describe pvc",
@@ -279,7 +280,7 @@ course.modules[7] = {
       "files": [
         [
           "history-claim.yaml",
-          "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: chat-history\nspec:\n  storageClassName: lab-disk  # Replace with your class or omit this line for the default.\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi"
+          "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: chat-history\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi"
         ],
         [
           "history-pod.yaml",
@@ -385,7 +386,7 @@ course.modules[7] = {
         },
         {
           "title": "Read it before deleting anything",
-          "body": "Run `cat` inside `history-lab` to print the file contents. Compare the result with the line you wrote. If it’s missing, check that `/data` is the mount path and `claimName` is `chat-history`. Don’t proceed to the replacement test until this read works.",
+          "body": "Run `cat` inside `history-lab`. On a fresh volume you should see one line. If you repeated step 2, `>>` added another line. Save the entire result and the VOLUME name from 7.2. If the file is missing, check the mount path and claim name before continuing.",
           "source": "Practice terminal",
           "code": "kubectl exec history-lab -- cat /data/chat.txt",
           "output": "first-chat",
@@ -394,7 +395,7 @@ course.modules[7] = {
             "Read file",
             "first-chat"
           ],
-          "note": "This proves the first Pod can read the file. We still need a second Pod.",
+          "note": "Compare the complete contents before and after replacement, even if the file contains more than one line.",
           "parts": [
             [
               "exec history-lab",
@@ -417,7 +418,7 @@ course.modules[7] = {
             "Claim remains",
             "Disk remains"
           ],
-          "note": "Do not delete the PVC. The next Pod needs it.",
+          "note": "Deletion can take about 30 seconds. Wait for the terminal prompt to return. Keep the PVC.",
           "parts": [
             [
               "delete pod",
@@ -440,7 +441,7 @@ course.modules[7] = {
             "chat-history",
             "pvc-82ae"
           ],
-          "note": "Wait for the new Pod before reading. Do not run the write command again.",
+          "note": "Run `kubectl get pvc chat-history` again. Compare the VOLUME ID with 7.2. Never repeat the write in step 2.",
           "parts": [
             [
               "apply",
@@ -481,7 +482,7 @@ course.modules[7] = {
         },
         {
           "title": "Read the same line without rewriting it",
-          "body": "`exec` now targets the replacement. After `--`, `cat` reads the same path. Seeing `first-chat` proves the line survived this Pod replacement. For the live app, many replicas need consistent history at once. ChaiGPT will use a shared database for that. This one-writer experiment only tests persistence.",
+          "body": "This time `exec` targets the replacement Pod. Compare every line with step 3. They should match without another write. The same PVC kept the file through a Pod replacement. For the live app, many replicas need consistent history at once. ChaiGPT will use a shared database for that.",
           "source": "Practice terminal",
           "code": "kubectl exec history-lab -- cat /data/chat.txt",
           "output": "first-chat",
@@ -513,7 +514,7 @@ course.modules[7] = {
             "Policy · Delete",
             "Disk at risk"
           ],
-          "note": "Confirm the cluster name before cleanup. The diagram predicts what deleting the claim could do. Do not delete the claim as a test.",
+          "note": "Match the exact VOLUME ID of the Bound claim. A Released row with the same claim name can belong to an earlier lab.",
           "parts": [
             [
               "get pv",

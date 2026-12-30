@@ -49,15 +49,15 @@ course.modules[0] = {
         },
         {
           "title": "Make sure the practice name is free",
-          "body": "A profile is a named local cluster. Check the list first. If this name already belongs to a cluster you don’t recognize, stop. Never reuse or delete an unfamiliar profile. If you already created this lab, keep it and skip creation when it is running.",
+          "body": "A profile is a named local cluster. On a fresh install this command can exit with an error because the list is empty. That’s fine. If you see a table instead, check the names. Stop if chaigpt-lab belongs to someone else. If your own lab is already running, skip creation and check the context.",
           "code": "minikube profile list",
-          "output": "No existing profile named chaigpt-lab",
+          "output": "Exiting due to MK_USAGE_NO_PROFILE:\nNo minikube profile was found.",
           "flow": [
             "Profiles",
             "Check the names",
             "Reserve chaigpt-lab"
           ],
-          "note": "Example observation, not literal output.",
+          "note": "On a fresh install this is expected. Go to the next step.",
           "source": "Example terminal",
           "parts": [
             [
@@ -68,7 +68,7 @@ course.modules[0] = {
         },
         {
           "title": "Create your practice cluster",
-          "body": "This sets up a local Kubernetes node in Docker and normally switches your current kubectl context. If you use other clusters, record your previous context with `kubectl config current-context` before starting. Let the command finish. A download error means you should check connectivity and available disk before retrying.",
+          "body": "Before starting, note the result of `kubectl config current-context` so you can switch back later. Minikube downloads a base image and Kubernetes, then starts a node in Docker. The progress bar may pause on the first run. Wait for the final confirmation. This normally changes the active kubectl context.",
           "code": "minikube start -p chaigpt-lab --driver=docker",
           "output": "… kubectl is now configured to use \"chaigpt-lab\" …",
           "flow": [
@@ -103,7 +103,7 @@ course.modules[0] = {
             "Current context",
             "chaigpt-lab"
           ],
-          "note": "Stop if the name differs.",
+          "note": "If this prints another name, stop. The next step should target only chaigpt-lab.",
           "source": "Example terminal",
           "parts": [
             [
@@ -118,7 +118,7 @@ course.modules[0] = {
         },
         {
           "title": "Wait for the node to be ready",
-          "body": "A node is a machine that runs your containers. The local cluster has one. If STATUS is NotReady, wait and check again. If it stays that way, run `minikube status -p chaigpt-lab` to check the cluster. The three machines later in the story are examples.",
+          "body": "A node is the machine that runs your containers. When we first checked, our node was `NotReady` even though Minikube had finished. Repeat this command until you see `Ready`. Only then move on. If it stays NotReady, run `minikube status -p chaigpt-lab` to check the cluster.",
           "code": "kubectl get nodes --context=chaigpt-lab",
           "output": "NAME          STATUS\nchaigpt-lab   Ready",
           "flow": [
@@ -126,7 +126,7 @@ course.modules[0] = {
             "One node",
             "Ready"
           ],
-          "note": "Selected columns. Names can vary.",
+          "note": "It can take a little longer for the node to become Ready after startup.",
           "source": "Example terminal",
           "parts": [
             [
@@ -233,13 +233,13 @@ course.modules[0] = {
         },
         {
           "title": "Read the result",
-          "body": "You may see Pending or ContainerCreating while the image downloads. Run the same command again. Completed means the program finished successfully. If image retrieval fails, look at Events with `kubectl describe pod chai-check --context=chaigpt-lab`. Check connectivity to the image registry.",
+          "body": "Check STATUS before opening the logs. On a fresh cluster we saw `Pending` first. You may also see `ContainerCreating` or briefly `Running`. Repeat this read-only command until it says `Completed`. The program has exited, so zero containers are ready. If the image fails to download, inspect Events with `kubectl describe pod chai-check --context=chaigpt-lab`.",
           "code": "kubectl get pod chai-check --context=chaigpt-lab",
           "output": "NAME         READY   STATUS\nchai-check   0/1     Completed",
           "flow": [
-            "Download image",
-            "Run echo",
-            "Completed"
+            "Pending",
+            "Running",
+            "Completed · 0/1"
           ],
           "note": "0/1 is expected once the program exits.",
           "source": "Example terminal",
@@ -264,7 +264,7 @@ course.modules[0] = {
             "Output captured",
             "hello-chai"
           ],
-          "note": "The terminal shows the container’s output.",
+          "note": "No message yet? Check the previous step. Early log requests can return an empty result.",
           "source": "Example terminal",
           "parts": [
             [
@@ -281,7 +281,7 @@ course.modules[0] = {
           "title": "Remove just the test Pod",
           "body": "This removes your test Pod and its accessible logs. Repeat the get command from step 3 to verify that it now returns NotFound. You can keep the cluster running for another lab.",
           "code": "kubectl delete pod chai-check --context=chaigpt-lab",
-          "output": "pod \"chai-check\" deleted",
+          "output": "pod \"chai-check\" deleted from default namespace",
           "flow": [
             "Test Pod removed",
             "Cluster stays",
@@ -302,7 +302,7 @@ course.modules[0] = {
         },
         {
           "title": "Pause the cluster between sessions",
-          "body": "Stopping frees running resources while retaining the local profile. Resume using the start command from 0.1. Check the current context again. The fictional ChaiGPT images in the story are for reading. Module 9 has real practice exercises with public images.",
+          "body": "Optional. Keep the cluster running if you want to start the storage lab now. Stopping it releases running resources but keeps your work. Run `minikube start -p chaigpt-lab --driver=docker` to resume, then repeat the context and Ready checks from 0.1.",
           "code": "minikube stop -p chaigpt-lab",
           "output": "… stopped …",
           "flow": [
@@ -325,7 +325,7 @@ course.modules[0] = {
         },
         {
           "title": "Retire a finished lab",
-          "body": "Only after all your labs, run `minikube profile list` and confirm this is the disposable local profile you created. Deleting it discards the cluster and local lab data, including the storage exercise. Save anything you need first. Verify the name is gone from the profile list. Don’t assume externally provisioned storage is removed.",
+          "body": "Skip this until you’ve finished the storage lab and Module 9. Confirm the profile name with `minikube profile list`. This removes the whole local cluster, including the practice disk. Save anything you need first. To return to the context you recorded in 0.1, run `kubectl config use-context NAME` with its actual name. Verify with `kubectl config current-context`.",
           "code": "minikube delete -p chaigpt-lab",
           "output": "… deleted …",
           "flow": [

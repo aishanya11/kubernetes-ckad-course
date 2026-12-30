@@ -108,7 +108,18 @@ try {
     }
     $('#ktoggle').click();
     check(document.body.classList.contains('kopen'),'kit closed');
+    if (!quiz) {
+      const mode = course.isLab(course.page) ? 'Hands-on lab' : 'Walkthrough';
+      check($('.crumb').textContent.includes(mode),'missing practice label');
+    }
     if (course.page==='9-3.html') {
+      const files = [...document.querySelectorAll('#kit .download')];
+      check(files.length===5,'missing lab download');
+      for (const link of files) {
+        const yaml = decodeURIComponent(link.href.split(',')[1]).trim();
+        check(yaml===link.parentElement.querySelector('pre').textContent.trim(),'download differs from Kit');
+        check(link.download.endsWith('.yaml'),'wrong file extension');
+      }
       $('#kq').value='app: teas';
       $('#kq').dispatchEvent(new Event('input'));
       check($('.ktabs .on').dataset.k==='y' && $('.yf[open]'),'YAML search failed');

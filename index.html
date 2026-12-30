@@ -64,6 +64,11 @@
 #syllabus summary {padding:4px;font-weight:700;cursor:pointer}
 #syllabus a {display:block;padding:6px 2px;color:var(--accent)}
 .resume {margin:0 10px 10px 0;white-space:normal}
+.practice {margin-top:20px;padding:16px 20px;border:1px solid var(--line);background:var(--card);border-radius:14px}
+.practice h2 {margin:0 0 6px}
+.practice p+p {margin-top:8px}
+.practice div {display:flex;gap:6px 20px;flex-wrap:wrap;margin-top:10px}
+.practice a {font-weight:700}
 </style>
 </head>
 <body>
@@ -108,7 +113,13 @@
     <li><span>2</span><div><h3>Follow the diagram</h3><p>Use the numbered steps or arrow keys. The ★ connects what you did to Kubernetes terms.</p></div></li>
     <li><span>3</span><div><h3>End with a quiz</h3><p>After the lessons, open Quick check. Answer three questions, read the explanations and select ★ for your score.</p></div></li>
   </ol>
-  <p class="tools"><b>My kit</b> collects commands and files. <b>Journey</b> tracks ChaiGPT’s growth. ChaiGPT images and terminal outputs are story examples. You can read without a cluster. For real commands, use the optional Setup lab, the storage exercise in 7 and the workshop in 9.</p>
+  <p class="tools"><b>My kit</b> collects commands and files. <b>Journey</b> tracks ChaiGPT’s growth. </p>
+  <section class="practice">
+    <h2>Which commands can I run?</h2>
+    <p><b>Walkthroughs</b> use real Kubernetes commands with a fictional app. The image <code>chaigpt:v3</code> isn’t published. Follow the diagrams and sample output without running those commands.</p>
+    <p><b>Hands-on labs</b> use public images you can run on your computer. Start with Setup, then use that cluster for the other two labs.</p>
+    <div><a href="0-1.html">0 · Set up Minikube</a> <a href="7-2.html">7.2–7.3 · Keep a file</a> <a href="9-1.html">9 · Fix a Service</a></div>
+  </section>
   <h2>Course map</h2>
   <div id="syllabus"></div>
   <details id="basics">

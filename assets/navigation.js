@@ -1,6 +1,11 @@
 (() => {
   const {modules, page} = course;
   const nav = document.querySelector('nav');
+  if (nav && !page.endsWith('-q.html')) {
+    const label = document.createElement('small');
+    label.textContent = course.isLab(page) ? ' · Hands-on lab' : ' · Walkthrough';
+    document.querySelector('.crumb').append(label);
+  }
   const list = document.createDocumentFragment();
   for (const [id, module] of Object.entries(modules)) {
     const group = document.createElement('details');

@@ -68,7 +68,7 @@ course.modules[9] = {
             "2 Pods",
             "HTTP check"
           ],
-          "note": "Try writing the file yourself. My Kit contains a complete solution.",
+          "note": "Save your solution as tea.yaml, or download the complete file from My Kit → YAML. Use the same folder for all three lessons.",
           "parts": []
         },
         {
@@ -250,7 +250,7 @@ course.modules[9] = {
           "body": "An EndpointSlice lists destinations Kubernetes discovered for a Service. Here we select slices belonging to `tea-svc`. After the controller has had time to update them, the ENDPOINTS column is still empty. At first there may be no rows at all.",
           "source": "Practice terminal · example output",
           "code": "kubectl get endpointslices -n chai-workshop -l kubernetes.io/service-name=tea-svc",
-          "output": "NAME           PORTS    ENDPOINTS\ntea-svc-k4c5x  <unset>  <unset>",
+          "output": "NAME            PORTS     ENDPOINTS\ntea-svc-jhkfc   <unset>   <unset>",
           "flow": [
             "tea-svc",
             "EndpointSlice",
@@ -331,7 +331,7 @@ course.modules[9] = {
           "body": "Request the same EndpointSlices using their full resource name and label filter. Allow a few seconds for the controller to catch up. Here both Pod IPs appear with port 80. Your addresses and slice names will vary. This proves discovery. We still need a request from a client.",
           "source": "Practice terminal · example output",
           "code": "kubectl get endpointslices -l kubernetes.io/service-name=tea-svc -n chai-workshop",
-          "output": "NAME           PORTS  ENDPOINTS\ntea-svc-k4c5x  80     10.1.0.8,10.1.0.9",
+          "output": "NAME            PORTS   ENDPOINTS\ntea-svc-jhkfc   80      10.244.0.6,10.244.0.5",
           "flow": [
             "8080 at Service",
             "80 at Pods",
@@ -400,22 +400,43 @@ course.modules[9] = {
       ],
       "steps": [
         {
-          "title": "Choose a client that can stop",
-          "body": "Use the lab from 9.2. The client should run in `chai-workshop` so cluster DNS can resolve the short name `tea-svc`. This is one fetch, so choose a Job. The public `busybox:1` image includes `wget`, a small program that can fetch a web page.",
-          "source": "Practice task · one request",
-          "code": "Job       taste\nURL       http://tea-svc:8080/\nEvidence  Show the page title",
-          "output": "",
+          "title": "Can the client look up tea-svc?",
+          "body": "The client needs cluster DNS to turn `tea-svc` into an address. After a restart our node was Ready while CoreDNS, the program that answers those lookups, was still starting. Wait for its Pod before sending the request. If the wait times out, check the cluster status in 0.1 first.",
+          "source": "Minikube · after a restart",
+          "code": "kubectl wait -n kube-system --for=condition=Ready pod -l k8s-app=kube-dns --timeout=120s",
+          "output": "pod/coredns-… condition met",
           "flow": [
-            "Job Pod",
-            "tea-svc:8080",
-            "Web page"
+            "Client in chai-workshop",
+            "CoreDNS ready",
+            "Look up tea-svc"
           ],
-          "note": "Try writing the command before revealing the next step.",
-          "parts": []
+          "note": "This checks the DNS Pod on the Setup cluster. Only the next steps test the actual request.",
+          "parts": [
+            [
+              "wait",
+              "Wait for a condition instead of guessing how long startup takes."
+            ],
+            [
+              "-n kube-system",
+              "Check the namespace where Minikube runs its cluster services."
+            ],
+            [
+              "--for=condition=Ready",
+              "Wait until Kubernetes reports readiness."
+            ],
+            [
+              "pod -l k8s-app=kube-dns",
+              "Select DNS Pods by their label."
+            ],
+            [
+              "--timeout=120s",
+              "Stop waiting after two minutes."
+            ]
+          ]
         },
         {
           "title": "Send the request",
-          "body": "Create the Job named `taste`. Everything after `--` runs inside its container. `wget` fetches the URL, `-q` hides progress messages, and `-O -` sends the response to standard output so you can read it in logs. Use upper-case O. The Service forwards the request to one ready Pod.",
+          "body": "Use a Job for one fetch. The public BusyBox image includes `wget`, a web client. Run it in `chai-workshop`, the same namespace as the Service, so the short name works. After `--`, `wget` fetches the URL. `-q` hides progress and `-O -` prints the response in the container’s logs. Use upper-case O.",
           "source": "Practice terminal · example output",
           "code": "kubectl create job taste -n chai-workshop --image=busybox:1 -- wget -q -O - http://tea-svc:8080/",
           "output": "job.batch/taste created",
@@ -492,56 +513,52 @@ course.modules[9] = {
           ]
         },
         {
-          "title": "Show the response itself",
-          "body": "Using `job/taste` asks kubectl to choose one Pod from this Job. On a first-attempt success, look for the welcome title in that Pod’s HTML. This proves the request reached one web server. If retries created several Pods, the command may select a failed attempt. Check the next step before trusting its output.",
-          "source": "Practice terminal · example output",
-          "code": "kubectl logs -n chai-workshop job/taste",
-          "output": "<html>\n<head>\n<title>Welcome to nginx!</title>",
+          "title": "Find the Pod that finished successfully",
+          "body": "A Job can try more than once. Kubernetes stores a successful Pod’s phase as `Succeeded` and the table shows `Completed`. Copy the name in your own output. The suffix changes on every run. The program exited, so `0/1` is expected.",
+          "source": "Practice terminal · selected columns",
+          "code": "kubectl get pods -n chai-workshop -l batch.kubernetes.io/job-name=taste --field-selector=status.phase=Succeeded",
+          "output": "NAME          READY   STATUS\ntaste-pc9bt   0/1     Completed",
           "flow": [
-            "Request sent",
-            "Page returned",
-            "Title confirmed"
+            "Job · taste",
+            "Filter successful attempts",
+            "Copy the Pod name"
           ],
-          "note": "The sample shows part of one successful response.",
+          "note": "Remove the field selector to see all attempts, including any earlier errors.",
           "parts": [
             [
-              "logs",
-              "Read the container’s printed output."
+              "get pods -n chai-workshop",
+              "List Pods in the workshop namespace."
             ],
             [
-              "-n chai-workshop",
-              "Work only in the namespace created for this exercise."
+              "-l batch.kubernetes.io/job-name=taste",
+              "Match Pods created for this Job."
             ],
             [
-              "job/taste",
-              "Find a Pod through its Job rather than typing a generated Pod name."
+              "--field-selector=status.phase=Succeeded",
+              "Show only Pods whose run ended successfully."
             ]
           ]
         },
         {
-          "title": "Which attempt succeeded?",
-          "body": "A retry can leave a failed Pod beside a completed one. Filter by the Job’s label. For this sample, run `kubectl logs -n chai-workshop pod/taste-7sm5b` to read the Completed Pod directly. Replace the name after `pod/` with the one you see. Look for the same welcome title.",
-          "source": "If the Job retried · example",
-          "code": "kubectl get pods -n chai-workshop -l batch.kubernetes.io/job-name=taste",
-          "output": "NAME          STATUS\ntaste-mz6fh   Error\ntaste-7sm5b   Completed",
+          "title": "Read the page title from that Pod",
+          "body": "Replace `taste-pc9bt` with the name from step 4. Look for the welcome title near the top of the HTML. This proves a request reached a web server through the Service. With one attempt, `kubectl logs -n chai-workshop job/taste` also works. After retries, that shortcut can select an earlier failed Pod.",
+          "source": "Practice terminal · replace the Pod name",
+          "code": "kubectl logs -n chai-workshop pod/taste-pc9bt",
+          "output": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>",
           "flow": [
-            "Two attempts",
-            "One Completed",
-            "Read its logs"
+            "Completed Pod",
+            "wget output",
+            "Welcome to nginx!"
           ],
-          "note": "A first-attempt success usually shows one Completed Pod.",
+          "note": "We saw “bad address” on a failed attempt while DNS was starting. The successful Pod printed the page.",
           "parts": [
             [
-              "get pods",
-              "List Pods, including failed and completed attempts that remain."
+              "logs -n chai-workshop",
+              "Read printed output in this namespace."
             ],
             [
-              "-n chai-workshop",
-              "Stay in the practice namespace."
-            ],
-            [
-              "-l batch.kubernetes.io/job-name=taste",
-              "Keep only Pods labelled for the taste Job."
+              "pod/taste-pc9bt",
+              "Use the name from step 4 after pod/."
             ]
           ]
         },

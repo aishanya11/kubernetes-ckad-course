@@ -23,7 +23,7 @@
   const tag = t => `<i class="ltag">${t.split(' ')[0]}</i>`;
   const cmds = [], files = [];
   let commandCount = 0;
-  for (const [, t, cs, y, goal] of got) {
+  for (const [file, t, cs, y, goal] of got) {
     const steps = [];
     for (const [c, w, title, parts] of cs) {
       commandCount++;
@@ -37,10 +37,16 @@
           <dl>${parts.map(([part, meaning]) => `<dt><code>${esc(part)}</code></dt><dd>${esc(meaning)}</dd>`).join('')}</dl>
         </details></div>`);
     }
-    if (steps.length) cmds.push(`<div class="guide"><h3>${esc(t)}</h3>
+    if (steps.length) cmds.push(`<div class="guide"><h3>${esc(t)} · ${course.isLab(file) ? 'Hands-on lab' : 'Walkthrough'}</h3>
       <div>${esc(goal || 'Run 5 copies of ChaiGPT v2.')}</div>${steps.join('')}</div>`);
     // YAML is folded: only the file name shows until you click it.
-    if (y) files.push(`<details class="yf"><summary>${y[0]} ${tag(t)}</summary><pre class="yml">${esc(y[1])}</pre></details>`);
+    if (y) {
+      const [filename,yaml] = y;
+      const download = course.isLab(file)
+        ? `<a class="download" download="${filename}" href="data:text/plain;charset=utf-8,${encodeURIComponent(yaml+'\n')}">Download ${esc(filename)}</a>`
+        : '';
+      files.push(`<details class="yf"><summary>${esc(filename)} ${tag(t)}</summary>${download}<pre class="yml">${esc(yaml)}</pre></details>`);
+    }
   }
   const body = got.length ? `<input id="kq" type="search" placeholder="Search: logs, init, delete…" aria-label="Search my kit"><p id="knone" hidden>No match.</p>
     <div class="ktabs" role="group" aria-label="Kit content"><button aria-pressed="true" data-k="c" class="on">Commands <i>${commandCount}</i></button><button aria-pressed="false" data-k="y">YAML <i>${files.length}</i></button></div>
@@ -86,6 +92,7 @@
   #kit #kq:focus { outline: 2px solid var(--accent); border-color: transparent }
   #kit .yf { margin-bottom: 6px } #kit .yf summary { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 400; cursor: pointer }
   #kit .yf[open] summary { border-radius: 8px 8px 0 0; border-bottom: 0 } #kit .yf pre { border-radius: 0 0 8px 8px }
+  #kit .download {display:block;padding:8px;color:var(--accent);font-weight:700;font-size:14px}
   #kit pre.copied { outline: 2px solid var(--ok) }
   body.kopen #kit { box-shadow: -8px 0 24px rgba(0,0,0,.12) }
   /* A right panel slides the lesson left. max-width grows too, so the lesson keeps its width when the screen has room. */
