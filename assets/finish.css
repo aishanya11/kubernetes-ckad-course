@@ -1,0 +1,31 @@
+#finish {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse at top, var(--soft), transparent 70%), var(--bg);
+  text-align: center;
+}
+#finish[open] { display: flex; overflow: auto }
+body:has(#finish[open]) { overflow: hidden }
+.finish-inner { width: min(100%, 610px); padding: 36px 22px; margin: auto }
+.finish-label, #finish-score { color: var(--muted); font-weight: 600 }
+.finish-label { font-size: 13px; letter-spacing: .1em; text-transform: uppercase }
+.finish-inner svg { margin: 28px auto 8px; color: var(--accent) }
+#finish h1 { font-size: clamp(28px, 5vw, 48px); line-height: 1.1; letter-spacing: -.045em }
+#finish strong { font-size: clamp(46px, 10vw, 92px); color: var(--accent) }
+#finish p { max-width: 46ch; margin: 18px auto }
+.finish-actions { display:flex; gap: 18px; margin: 28px auto 18px; justify-content:center; align-items:center; flex-wrap:wrap }
+#finish button, #finish a { font: inherit; font-weight: 600; color: var(--accent); cursor: pointer }
+#finish button { border: none; background: transparent }
+#finish #review-score { border-radius: 12px; background: #3955ce; color: white; padding: 12px 20px }
+#finish #replay { font-size: 14px; color: var(--muted) }
+#finish .confetti { position:fixed; inset:0; overflow:hidden; pointer-events:none }
+.confetti i { position:absolute; top:-18px; width:8px; height:14px; border-radius:2px }
+@media (prefers-reduced-motion: reduce) { #finish #replay, #finish .confetti { display:none } }

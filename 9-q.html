@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/steps.css">
 <link rel="stylesheet" href="assets/course.css">
+<link rel="stylesheet" href="assets/finish.css">
 </head>
 <body>
 <script src="assets/frame.js"></script>
@@ -24,6 +25,28 @@
 <script src="content/module-9.js"></script>
 <script src="assets/navigation.js"></script>
 <script src="assets/diagrams.js"></script>
+<dialog id="finish" aria-labelledby="finish-title">
+  <div class="finish-inner">
+    <div class="finish-label">Learn Kubernetes &nbsp; / &nbsp; Course complete</div>
+    <svg width="138" height="108" viewBox="0 0 138 108" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true">
+      <ellipse cx="69" cy="95" rx="48" ry="5" fill="currentColor" stroke="none" opacity=".12"/>
+      <path d="M99 40h11a15 15 0 1 1 0 30H96M21 90h91"/>
+      <path d="M29 36h72v17a36 36 0 0 1-72 0z" fill="var(--soft)"/>
+      <path d="M65 70 53 58c-7-9 5-16 12-8 7-8 19-1 12 8Z" stroke="none" fill="#ef6652"/>
+      <path d="M55 25c-9-10 8-11 0-21m19 21c-9-10 8-11 0-21" stroke="#ed9242"/>
+      <path d="M16 14v12m-6-6h12m94-5v8m-4-4h8" stroke="#efb333"/>
+    </svg>
+    <h1 id="finish-title">ChaiGPT reached<br><strong>1M users!</strong></h1>
+    <p>It started with a link you shared with friends. A million people are chatting now, and you know how to keep ChaiGPT online.</p>
+    <div id="finish-score"></div>
+    <div class="finish-actions">
+      <button id="review-score" type="button" autofocus>Review my answers</button>
+      <a href="index.html">Course home →</a>
+    </div>
+    <button type="button" id="replay">Replay confetti</button>
+  </div>
+</dialog>
+<script src="assets/finish.js"></script>
 <script src="assets/lesson.js"></script>
 <script src="journey.js"></script>
 <script src="content/early-kit.js"></script>

@@ -97,6 +97,12 @@ try {
       }
     }
     if (quiz) {
+      if (course.page==='9-q.html') {
+        check($('#finish').open && $('#finish-title').textContent.includes('1M users'), 'missing celebration');
+        check(!$('.confetti'), 'reduced motion ignored');
+        $('#review-score').click();
+        check(!$('#finish').open, 'review blocked');
+      }
       $('#again').click();
       check($('#dots').lastElementChild.disabled,'score did not reset');
       if (course.modules[course.page[0]].quiz) {
@@ -105,10 +111,27 @@ try {
           $('.opts').children[question.a].click();
         });
         $('#dots').lastElementChild.click();
+        if (course.page==='9-q.html') {
+          check($('#finish-score').textContent.includes('3 of 3'),'wrong final score');
+          check($('#finish').scrollWidth<=innerWidth,'celebration overflow');
+          $('#review-score').click();
+        }
         check($('#body').innerText.includes('3 of 3'),'wrong score');
       }
     }
+    function checkDrawer(selector) {
+      const panel = $(selector);
+      const theme = $('#theme');
+      for (const top of [0, panel.scrollHeight]) {
+        panel.scrollTop = top;
+        check(!theme.getClientRects().length ||
+          theme.getBoundingClientRect().right <= panel.getBoundingClientRect().left,
+          'theme overlaps '+selector);
+      }
+      panel.scrollTop = 0;
+    }
     $('#ktoggle').click();
+    checkDrawer('#kit');
     check(document.body.classList.contains('kopen'),'kit closed');
     if (!quiz) {
       const mode = course.isLab(course.page) ? 'Hands-on lab' : 'Walkthrough';
@@ -128,7 +151,9 @@ try {
     }
     $('#jtoggle').click();
     check(document.body.classList.contains('jopen'),'journey closed');
+    checkDrawer('#journey');
     $('#jtoggle').click();
+    check($('#theme').getClientRects().length, 'theme missing after closing drawer');
     return dots.length;
   }
   await send('Runtime.enable');
@@ -166,6 +191,13 @@ try {
       await open('1-2.html');
       assert.ok(await evaluate('document.body.classList.contains("jopen") && document.querySelector("#journey .cur").getBoundingClientRect().bottom <= innerHeight'));
     }
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+    await open('9-q.html');
+    await evaluate('document.querySelector("#next").click()');
+    assert.ok(await evaluate('document.querySelector("#finish").open && document.querySelectorAll(".confetti i").length>0'));
+    await evaluate('document.querySelector("#replay").click()');
+    assert.equal(await evaluate('document.querySelectorAll(".confetti").length'),1);
+    await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     console.log(width+'px: '+pages.length+' pages, '+states+' steps and quiz states');
   }
 } finally {

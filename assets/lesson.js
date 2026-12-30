@@ -106,6 +106,13 @@
   let current;
   function show(n, move=false) {
     if (quiz && n === last && !complete()) n = steps.findIndex((_,i)=>picks[i]==null)+1;
+    if (page === '9-q.html') {
+      $('next').textContent = complete() ? 'Finish course →' : 'Course home →';
+      $('next').onclick = () => {
+        if (complete()) show(last,true);
+        else location.href = 'index.html';
+      };
+    }
     current = n;
     localStorage.setItem(storage,n);
     const end = n === last;
@@ -134,6 +141,7 @@
       if (!quiz) course.diagram(id+"."+n, $("resource"));
       quiz ? question(steps[n-1],n-1) : explain(steps[n-1]);
     }
+    if (move && end && page === '9-q.html') course.celebrate(steps.filter((q,i)=>q.a===picks[i]).length, steps.length);
     if (move) {
       const target = end ? $('slide') : $('stage');
       if (target.getBoundingClientRect().top < 0) target.scrollIntoView({block:'start'});
@@ -147,6 +155,7 @@
     $('dots').append(b);
   }
   document.addEventListener('keydown',e=>{
+    if ($('finish')?.open) return;
     if (e.key==='Escape') tip(false);
     if (document.querySelector("#incident:not([hidden])") || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable], aside, nav') || document.querySelector('main').inert) return;
     if (e.key==='ArrowLeft' && current>1) show(current-1,true);

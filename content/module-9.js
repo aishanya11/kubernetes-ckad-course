@@ -651,11 +651,11 @@ course.modules[9] = {
           "Delete lab namespace"
         ]
       ],
-      "next": "ChaiGPT reaches one million users. Before handing over the next shift, can your teammate spot what each check actually proves?"
+      "next": "ChaiGPT is closing in on one million users. Before handing over the next shift, can your teammate spot what each check actually proves?"
     }
   ],
   "quiz": {
-    "hook": "ChaiGPT has reached one million users. Your new teammate reviews three practice results before taking the next shift.",
+    "hook": "One last check before ChaiGPT reaches one million users. Your new teammate reviews three practice results before taking the next shift.",
     "questions": [
       {
         "q": "The new hire reports the Deployment is ready because both rows say Running. What would you check before signing off?",

@@ -55,6 +55,7 @@
 
   const css = `
   /* Drawer tabs on the right edge. They ride along with the open panel. */
+  body.kopen #theme, body.jopen #theme { display:none }
   #journey { max-width:calc(100vw - 48px) }
   .slide .top { flex-wrap:wrap; gap:6px }
   .dots { flex-wrap:wrap }
