@@ -42,12 +42,12 @@ spec:
     spec:
       containers:
         - name: chaigpt
-          image: chaigpt:v2  # fictional image
+          image: chaigpt:v2  # build locally first
           resources:
             requests:
               memory: 2Gi`]],
     ['2-2.html', '2.2 Your first Pod', [
-      ["kubectl run chaigpt --image=chaigpt:v2 --dry-run=client -o yaml > pod.yaml", "Example only. The image is fictional.", "Write the file on your laptop", [["kubectl run chaigpt", "Ask kubectl to create a Pod named chaigpt."], ["--image=chaigpt:v2", "Use version v2 of our fictional app image."], ["--dry-run=client", "Prepare the object without creating it in the cluster."], ["-o yaml", "Print the result in YAML format."], ["> pod.yaml", "Your shell saves the output to this file, replacing any existing contents."]]],
+      ["kubectl run chaigpt --image=chaigpt:v2 --dry-run=client -o yaml > pod.yaml", "Use a fresh folder. This command overwrites pod.yaml.", "Write the file on your laptop", [["kubectl run chaigpt", "Ask kubectl to create a Pod named chaigpt."], ["--image=chaigpt:v2", "Use version v2 of our locally built app image."], ["--dry-run=client", "Prepare the object without creating it in the cluster."], ["-o yaml", "Print the result in YAML format."], ["> pod.yaml", "Your shell saves the output to this file, replacing any existing contents."]]],
       ["kubectl apply -f pod.yaml", "Created does not mean ready.", "Create one standalone Pod", [["apply", "Create the object if missing or apply changes to an existing object."], ["-f pod.yaml", "Read the desired configuration from this file."]]],
       ["kubectl get pods", "Check READY and STATUS.", "Can it answer a chat?", [["get", "Show a snapshot of resources."], ["pods", "List Pods in the current namespace. Run again if the Pod is still Pending."]]],
       ["kubectl logs chaigpt", "Look for model startup messages.", "Read the app’s startup messages", [["logs", "Read the container’s printed messages."], ["chaigpt", "Select the Pod by name."]]],
@@ -83,7 +83,7 @@ spec:
   - name: model
     emptyDir: {}`]],
     ['2-4.html', '2.4 Share and inspect logs', [
-      ["kubectl apply -f v3.yaml", "Use the practice cluster and the fictional images from this lesson.", "Create the v3 Pod", [["apply", "Create or update the object described in the file. The old practice Pod was deleted."], ["-f v3.yaml", "Read the local file v3.yaml."]]],
+      ["kubectl apply -f v3.yaml", "Use the practice cluster and the images you built for the lab.", "Create the v3 Pod", [["apply", "Create or update the object described in the file. The old practice Pod was deleted."], ["-f v3.yaml", "Read the local file v3.yaml."]]],
       ["kubectl get pod chaigpt", "Check setup progress and readiness.", "Inspect one Pod", [["get pod", "Show a snapshot of a single Pod."], ["chaigpt", "Use the name under metadata. Run again to see changes."]]],
       ["kubectl logs chaigpt -c get-model", "Check the download while the app waits.", "Read setup messages", [["logs chaigpt", "Read printed output from the Pod named chaigpt."], ["-c get-model", "Select the container named get-model."]]],
       ["kubectl logs chaigpt -c log-shipper", "Check what the helper printed.", "Inspect the shipper", [["logs chaigpt", "Request container output from this Pod."], ["-c log-shipper", "Choose the helper by name. Use -c app for ChaiGPT."]]],
@@ -120,7 +120,7 @@ spec:
       ["kubectl create deployment chaigpt --image=chaigpt:v2 --replicas=5", "Use a fresh practice namespace. Skip this if the Deployment from app.yaml already exists there.", "Keep five copies running", [["kubectl create", "Ask the API server to create a new object now."], ["deployment chaigpt", "Choose the object type and its name."], ["--image=chaigpt:v2", "Run the working v2 image in each Pod."], ["--replicas=5", "Request five Pods across the cluster."]]],
       ["kubectl create job import-chats --image=chaigpt-tools:v1 -- python import.py", "The example tools image includes Python and the import script.", "Import the beta chats", [["create job import-chats", "Create a Job named import-chats with one successful completion as its goal."], ["--image=chaigpt-tools:v1", "Use the image with the scripts."], ["--", "End kubectl options. The rest runs inside the container."], ["python import.py", "Use Python to run the import script."]]],
       ["kubectl create cronjob nightly-cleanup --image=chaigpt-tools:v1 --schedule=\"0 2 * * *\" -- python cleanup.py", "The schedule uses the controller’s local time zone by default.", "Schedule nightly cleanup", [["create cronjob nightly-cleanup", "Create a schedule named nightly-cleanup that creates Jobs."], ["--image=chaigpt-tools:v1", "Use the same tools image for each run."], ["--schedule=\"0 2 * * *\"", "Minute 0, hour 2, every day of the month, every month, every day of the week. Quotes keep the schedule together."], ["-- python cleanup.py", "Run the cleanup script inside each scheduled Job’s Pod."]]],
-      ["kubectl apply -f collector.yaml", "Use the complete example file below. All images in this lesson are fictional.", "Place a collector on each eligible node", [["apply", "Create the DaemonSet or update its configuration."], ["-f collector.yaml", "Read the local YAML file. Its metadata.name is node-collector."]]],
+      ["kubectl apply -f collector.yaml", "Use the complete example file below. Build the collector image in the local lab first.", "Place a collector on each eligible node", [["apply", "Create the DaemonSet or update its configuration."], ["-f collector.yaml", "Read the local YAML file. Its metadata.name is node-collector."]]],
       ["kubectl get deploy,jobs,cronjobs,ds", "Read the current namespace. The comma-separated list requests four resource types.", "Check the four workloads", [["get", "Show a snapshot of current resources."], ["deploy", "Deployments. READY compares ready Pods with the target."], ["jobs", "Jobs. COMPLETIONS counts successful finishes against the goal."], ["cronjobs", "CronJobs. SCHEDULE shows when Jobs are due."], ["ds", "DaemonSets. Compare DESIRED and READY with eligible nodes."]]],
     ], ['collector.yaml', `apiVersion: apps/v1
 kind: DaemonSet
