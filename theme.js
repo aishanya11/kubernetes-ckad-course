@@ -25,3 +25,11 @@
     };
   });
 })();
+
+// Load the optional course analytics control only on the public site.
+if (location.origin === 'https://cloudpreflight.com') {
+  const analytics = document.createElement('script');
+  analytics.src = '/assets/analytics.js';
+  analytics.defer = true;
+  document.head.append(analytics);
+}
