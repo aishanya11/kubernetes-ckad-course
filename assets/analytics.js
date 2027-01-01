@@ -30,6 +30,40 @@
       tag.async = true;
       tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
       document.head.append(tag);
+      // Named events make each lesson visible in GA4 Events without custom dimensions.
+      const pages = window.course?.pages || [];
+      const page = location.pathname.slice(1);
+      const index = pages.indexOf(page);
+      const event = (file, stage) => {
+        if (!/^\d+-(\d+|q)\.html$/.test(file)) return;
+        const code = file.split('.')[0].replace('-', '_');
+        gtag('event', 'lesson_' + code + '_' + stage, {send_to: id});
+      };
+      // Count only direct, same-tab transitions from another measured lesson.
+      const marker = 'cp-previous-lesson';
+      let previous;
+      try {
+        previous = sessionStorage.getItem(marker);
+        sessionStorage.removeItem(marker);
+        if (index >= 0) sessionStorage.setItem(marker, page);
+      } catch {}
+      if (index < 0) return;
+      if (index > 0 && previous === pages[index-1] && referrer === location.origin &&
+          new URL(document.referrer).pathname === '/' + previous) event(previous, 'next');
+      event(page, 'open');
+      const counter = document.getElementById('cnt');
+      if (!counter) return;
+      function checkEnd() {
+        if (!/^(Wrap-up|Score)$/.test(counter.textContent.trim())) return;
+        const track = document.getElementById('track');
+        if (counter.closest('[hidden]') || (page === '1-1.html' && !track?.classList.contains('ans'))) return;
+        observer.disconnect();
+        event(page, 'end');
+      }
+      const observer = new MutationObserver(checkEnd);
+      observer.observe(main, {subtree:true, childList:true, characterData:true,
+        attributes:true, attributeFilter:['hidden','class']});
+      checkEnd();
     }
 
     const panel = document.createElement('aside');
@@ -51,6 +85,7 @@
       if (value === 'yes') measure();
       else if (loaded) {
         window['ga-disable-' + id] = true;
+        try { sessionStorage.removeItem('cp-previous-lesson'); } catch {}
         for (const name of ['_ga', '_ga_' + id.slice(2)]) {
           document.cookie = name + '=; Max-Age=0; Path=/; Domain=cloudpreflight.com; Secure';
         }
@@ -68,7 +103,7 @@
       const info = document.createElement('span');
       info.style.flex = '1 1 280px';
       info.textContent = (editing ? 'Analytics is ' + (choice === 'yes' ? 'on. ' : 'off. ') : '') +
-        'Allow Google Analytics cookies to measure visits, traffic sources and lesson views? You can change this below anytime. ';
+        'Allow Google Analytics cookies to measure visits, traffic sources and lesson progress? You can change this below anytime. ';
       const link = document.createElement('a');
       link.href = 'https://policies.google.com/technologies/partner-sites';
       link.textContent = 'How Google uses data';
